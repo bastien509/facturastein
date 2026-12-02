@@ -20,6 +20,7 @@ const app = createApp({
   registry: loadDefaultRegistry({ preferFixture: process.env.RNC_SOURCE !== "dgii" }),
   xsd: loadOfficialXsds(resolve(repo, "data/dgii/xsd")),
   signing: loadOrCreateSigning(resolve(repo, ".secrets")),
+  proxySecret: process.env.PROXY_SECRET || undefined,
 });
 app.use("/*", serveStatic({ root: dist.replace(/\\/g, "/"), rewriteRequestPath: (p) => p }));
 app.get("*", serveStatic({ path: resolve(dist, "index.html").replace(/\\/g, "/") }));

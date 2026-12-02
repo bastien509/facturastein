@@ -97,3 +97,12 @@ describe("browser ledger math", () => {
     expect(csv).toContain("4682.50");
   });
 });
+
+describe("proxy secret", () => {
+  it("rejects API calls without the proxy header when a secret is set", async () => {
+    const app = createApp({ extractor: mockExtractor, registry, xsd, signing, proxySecret: "s3cret-value" });
+    expect((await app.request("/api/health")).status).toBe(403);
+    expect((await app.request("/api/health", { headers: { "x-facturastein-proxy": "wrong-value!" } })).status).toBe(403);
+    expect((await app.request("/api/health", { headers: { "x-facturastein-proxy": "s3cret-value" } })).status).toBe(200);
+  });
+});

@@ -1,5 +1,6 @@
 // Facturastein web API (design.md section 7, WEB-11, WEB-12, EXT-5). Stateless: no database; invoices live
 // in the browser (IndexedDB). The AI keys exist only here, in the server environment.
+import { timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Hono } from "hono";
@@ -23,7 +24,11 @@ export interface AppDeps {
   now?: () => Date;
   /** Requests per IP per window for the expensive endpoints. */
   rateLimit?: { max: number; windowMs: number };
+  /** Behind the petiht.com PHP proxy: /api/* requires this header value, and only then is X-Forwarded-For trusted. */
+  proxySecret?: string;
 }
+
+const sameSecret = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 /** TEST certificate kept in .secrets/ (gitignored); generated on first start. */
 export function loadOrCreateSigning(dir: string): SigningMaterial {
@@ -92,6 +97,14 @@ export function createApp(deps: AppDeps) {
       "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     );
   });
+
+  if (deps.proxySecret) {
+    const secret = deps.proxySecret;
+    app.use("/api/*", async (c, next) => {
+      if (!sameSecret(c.req.header("x-facturastein-proxy") ?? "", secret)) return c.json({ error: "Acceso no permitido." }, 403);
+      await next();
+    });
+  }
 
   const limited = (ip: string) => {
     const t = Date.now();
