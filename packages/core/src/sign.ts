@@ -147,6 +147,19 @@ function certificateCheck(pem: string, body: string, opts: VerifyOptions): { pro
 }
 
 /**
+ * Without a pinned certificate, "valid" only means the document matches the certificate it carries.
+ * Anyone can make a self-signed certificate with TEST in its subject, edit an invoice and re-sign it,
+ * so the reason must not claim the document is unchanged (security pass 2026-12-02).
+ */
+export const VALID_REASON: Record<NonNullable<VerifyResult["certificateTrust"]>, string> = {
+  pinned: "La firma es válida y el documento no cambió.",
+  "test-self-signed":
+    "La firma coincide con el certificado de prueba que trae el documento, pero ese certificado no se comparó con uno conocido: no prueba quién firmó.",
+  "chain-not-checked":
+    "La firma coincide con el certificado que trae el documento, pero no se revisó su cadena de confianza: no prueba quién firmó.",
+};
+
+/**
  * Stage 1 (synchronous): strict well-formedness, exact DGII signature structure, certificate binding,
  * RSA signature check. A "valid" here is provisional: verifyEcf/verifyEcfBatch add the XSD stage.
  */
@@ -215,7 +228,7 @@ function verifySignatureStage(xml: string, opts: VerifyOptions): VerifyResult {
     v.loadSignature(signature.toString());
     const ok = v.checkSignature(xml);
     return ok
-      ? { status: "valid", reason: "La firma es válida y el documento no cambió.", signatureValue, certificatePem, certificateTrust: cert.trust, docType }
+      ? { status: "valid", reason: VALID_REASON[cert.trust ?? "chain-not-checked"], signatureValue, certificatePem, certificateTrust: cert.trust, docType }
       : { status: "invalid", reason: "La firma no coincide: el documento cambió o la firma no es de este certificado.", signatureValue, certificatePem, docType };
   } catch (e) {
     return { status: "invalid", reason: `La firma no se pudo verificar: ${(e as Error).message.split("\n")[0]}`, signatureValue, certificatePem, docType };

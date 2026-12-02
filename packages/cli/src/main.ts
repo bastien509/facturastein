@@ -21,7 +21,10 @@ facturastein: voice note or message -> signed e-CF (TEST) -> thermal ticket
 Uso / Usage:
   facturastein from-text "<mensaje>" [--out dir]   Extrae, firma, valida y escribe XML, ticket y .bin
                                                    Extract, sign, validate; write XML, ticket and .bin
-  facturastein verify <archivo.xml>               Verifica firma + XSD oficial (sale 0/1) / verify (exit 0/1)
+  facturastein verify <archivo.xml> [--cert cert.pem]
+                                                   Verifica firma + XSD oficial (sale 0/1) / verify (exit 0/1)
+                                                   Fija el certificado: --cert, o el de .secrets/ si existe
+                                                   Pins the certificate: --cert, or the one in .secrets/
   facturastein print <ticket.bin> --device <host:puerto|ruta> | --dry-run
                                                    Envía ESC/POS a la impresora o muestra hex / send or show hex
   facturastein rnc <rnc|cédula>                   Busca en el registro público de la DGII / registry lookup
@@ -45,6 +48,19 @@ function signing(): SigningMaterial {
   writeFileSync(cert, c.certificatePem);
   console.error(`[facturastein] certificado de PRUEBA nuevo en .secrets/ (no se sube al repo)`);
   return c;
+}
+
+/** Certificate to pin when verifying: --cert, else this machine's TEST certificate, else none (with a warning). */
+function pinnedCertificate(args: string[]): string | undefined {
+  const explicit = arg("--cert", args);
+  const file = explicit ?? resolve(SECRETS, "test-cert.pem");
+  if (existsSync(file)) return readFileSync(file, "utf8");
+  if (explicit !== undefined) {
+    console.error(`[facturastein] no existe el certificado / certificate not found: ${explicit}`);
+    process.exit(64);
+  }
+  console.error("[facturastein] sin certificado fijado: la firma no prueba quién firmó / no pinned certificate: the signature does not prove who signed");
+  return undefined;
 }
 
 function nextSequence(docType: 31 | 32): number {
@@ -101,7 +117,7 @@ async function main(argv: string[]): Promise<number> {
   if (cmd === "verify") {
     const file = args[0];
     if (!file) return usage("Falta el XML / XML missing");
-    const v = await verifyEcf(readFileSync(file, "utf8"), { xsd: xsd() });
+    const v = await verifyEcf(readFileSync(file, "utf8"), { xsd: xsd(), pinnedCertificatePem: pinnedCertificate(args) });
     console.log(v.status === "valid" ? "VÁLIDO / VALID (firma + XSD oficial)" : `INVÁLIDO / INVALID: ${v.status}${v.reason ? ` (${v.reason})` : ""}`);
     return v.status === "valid" ? 0 : 1;
   }
@@ -141,7 +157,7 @@ async function main(argv: string[]): Promise<number> {
     const xml = readFileSync(file, "utf8");
     const { invoice } = parseEcf(xml);
     const registry = loadDefaultRegistry();
-    const reports = [contador(invoice, xml), await auditor(invoice, xml, { xsd: xsd(), lookupRnc: (id) => registry.lookup(id) })];
+    const reports = [contador(invoice, xml), await auditor(invoice, xml, { xsd: xsd(), pinnedCertificatePem: pinnedCertificate(args), lookupRnc: (id) => registry.lookup(id) })];
     console.log(JSON.stringify(reports, null, 2));
     return reports.some((r) => r.status === "block") ? 1 : 0;
   }

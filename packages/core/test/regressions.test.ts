@@ -67,3 +67,24 @@ describe("Step 3 regression: issue date is the Dominican calendar date, not UTC"
     expect(drIsoDate(new Date("2026-12-01T03:59:59Z"))).toBe("2026-11-30");
   });
 });
+describe("Security pass 2026-12-02: without a pin, 'valid' must not claim the document is unchanged", () => {
+  it("an edited invoice re-signed with an attacker's own TEST certificate", async () => {
+    const { VALID_REASON, generateTestCertificate } = await import("../src");
+    const original = signedSample();
+    const at = original.lastIndexOf('<Signature xmlns="http://www.w3.org/2000/09/xmldsig#">');
+    const edited = original.slice(0, at).replace(/<MontoTotal>(\d)/, (_m, d: string) => `<MontoTotal>${(Number(d) + 1) % 10}`) + "</ECF>";
+    expect(edited).not.toBe(original.slice(0, at) + "</ECF>");
+    const attacker = generateTestCertificate(new Date("2026-12-02T00:00:00Z"));
+    const forged = signEcf(edited, attacker);
+    const unpinned = await verifyEcf(forged, { xsd: xsds });
+    expect(unpinned.status).toBe("valid"); // integrity against the embedded certificate only
+    expect(unpinned.certificateTrust).toBe("test-self-signed");
+    expect(unpinned.reason).toBe(VALID_REASON["test-self-signed"]);
+    expect(unpinned.reason).toMatch(/no prueba quién firmó/);
+    expect(unpinned.reason).not.toMatch(/no cambió/);
+    const pinned = await verifyEcf(forged, { xsd: xsds, pinnedCertificatePem: testCert().certificatePem });
+    expect(pinned.status).toBe("invalid");
+    const genuine = await verifyEcf(original, { xsd: xsds, pinnedCertificatePem: testCert().certificatePem });
+    expect(genuine).toMatchObject({ status: "valid", certificateTrust: "pinned", reason: "La firma es válida y el documento no cambió." });
+  });
+});
