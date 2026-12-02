@@ -41,3 +41,6 @@ packages/*/v.out
 packages/*/t.out
 .vscode/
 .idea/
+
+# Git Bash crash dumps (Kiro shell crash, 2026-12-01)
+*.stackdump
