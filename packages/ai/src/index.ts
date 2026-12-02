@@ -18,7 +18,7 @@ export const mockExtractor: Extractor = { name: "mock", extract: async (m) => mo
 
 export function extractorFromEnv(env: NodeJS.ProcessEnv = process.env): Extractor {
   if (env.FACTURASTEIN_EXTRACTOR === "mock" || !env.ANTHROPIC_API_KEY) return mockExtractor;
-  return createClaudeExtractor({ apiKey: env.ANTHROPIC_API_KEY });
+  return createClaudeExtractor({ apiKey: env.ANTHROPIC_API_KEY, workspaceId: env.ANTHROPIC_WORKSPACE_ID || undefined });
 }
 
 export function transcriberFromEnv(env: NodeJS.ProcessEnv = process.env): Transcriber | undefined {

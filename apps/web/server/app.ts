@@ -139,6 +139,10 @@ export function createApp(deps: AppDeps) {
     let extractorName = deps.extractor.name;
     const extract = async (m: string) => {
       const out = await deps.extractor.extract(m);
+      if (typeof out === "object" && out !== null && "error" in out) {
+        // Operator log only (never sent to the browser); any key-looking string is redacted.
+        console.warn(`[facturastein] extractor ${deps.extractor.name} error: ${String((out as { error: unknown }).error).replace(/sk-[\w-]{8,}/g, "[redacted]").slice(0, 300)}`);
+      }
       // WEB-12: AI unreachable -> the three canned demo messages still work with the mock, labelled.
       if (deps.extractor.name !== "mock" && typeof out === "object" && out !== null && "error" in out && isDemoMessage(m)) {
         extractorName = "mock (offline demo: AI unreachable)";

@@ -43,6 +43,8 @@ Rules:
 
 export interface ClaudeExtractorOptions {
   apiKey?: string;
+  /** Needed when the key is user-scoped (Console keys "sk-ant-usr-…" not tied to one workspace): sent as anthropic-workspace-id. */
+  workspaceId?: string;
   model?: string;
   /** Effort for this simple reading task. The model always thinks on Opus 5.5; low keeps the chat fast. */
   effort?: "low" | "medium" | "high";
@@ -50,7 +52,10 @@ export interface ClaudeExtractorOptions {
 
 /** Returns the parsed draft (still unvalidated by core) or { error } with a reason. Never throws on refusals. */
 export function createClaudeExtractor(opts: ClaudeExtractorOptions = {}) {
-  const client = new Anthropic(opts.apiKey !== undefined ? { apiKey: opts.apiKey } : {});
+  const client = new Anthropic({
+    ...(opts.apiKey !== undefined ? { apiKey: opts.apiKey } : {}),
+    ...(opts.workspaceId ? { defaultHeaders: { "anthropic-workspace-id": opts.workspaceId } } : {}),
+  });
   const model = opts.model ?? CLAUDE_MODEL;
   return {
     name: model,
