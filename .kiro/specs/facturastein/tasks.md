@@ -64,12 +64,12 @@ Exit: public URL with no login; canned demo works offline; real AI works when th
 
 Exit: submitted on Devpost before the deadline.
 
-- [ ] T5.1 Accessibility pass: axe on main screens, keyboard-only walkthrough, screen reader smoke test of the ticket and chat; fix findings. [WEB-9]
-- [ ] T5.2 Security pass: secret scan over history, `npm audit`, prompt-injection samples, header/CORS review, rate limit test, verify AI key never reaches the client bundle. [tech.md]
-- [ ] T5.3 README (English): what, honesty statement, quick start, architecture, test commands, screenshots with synthetic data only.
-- [ ] T5.4 `docs/KIRO.md`: answer every question in the official rules (rules text needed from the user), with links to real specs, steering, hooks, MCP calls, Crew run, agents, powers, CLI status. [HCK-5]
-- [ ] T5.5 `docs/DEVPOST.md`: inspiration, what it does, how we built it, challenges (the XSD defect, the signature slot, the RNC single-digit finding), what we learned, what is next; names the stitched parts. [HCK-8]
-- [ ] T5.6 `docs/demo-script.md` and the video, under 3:00, uploaded public. [HCK-4]
+- [x] T5.1 Accessibility pass: axe on main screens, keyboard-only walkthrough, screen reader smoke test of the ticket and chat; fix findings. [WEB-9]
+- [x] T5.2 Security pass: secret scan over history, `npm audit`, prompt-injection samples, header/CORS review, rate limit test, verify AI key never reaches the client bundle. [tech.md]
+- [x] T5.3 README (English): what, honesty statement, quick start, architecture, test commands, screenshots with synthetic data only.
+- [x] T5.4 `docs/KIRO.md`: answer every question in the official rules (rules text needed from the user), with links to real specs, steering, hooks, MCP calls, Crew run, agents, powers, CLI status. [HCK-5]
+- [x] T5.5 `docs/DEVPOST.md`: inspiration, what it does, how we built it, challenges (the XSD defect, the signature slot, the RNC single-digit finding), what we learned, what is next; names the stitched parts. [HCK-8]
+- [~] T5.6 `docs/demo-script.md` and the video, under 3:00, uploaded public. [HCK-4]
 - [ ] T5.7 GitHub: create public repo, push, confirm MIT detected in About, `.kiro` visible on GitHub, `.gitignore` clean. [HCK-1, HCK-2]
 - [ ] T5.8 Final honesty and journal review ("not observed" where true). [HCK-9, HCK-10]
 - [ ] T5.9 Devpost submission, category Frankenstein, repo URL, live URL, video URL. [HCK-7]
