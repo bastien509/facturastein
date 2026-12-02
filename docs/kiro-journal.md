@@ -39,3 +39,82 @@ Real entries only. If something did not happen, it says "not observed". Dates ar
 1. Confirm the amended RNC invariant.
 2. Paste the Kiroween rules text (for `docs/KIRO.md`).
 3. Confirm the LICENSE copyright holder ("Petiht" is my assumption).
+
+**Approval (user, 2026-12-01):** amended RNC invariant accepted; LICENSE holder Petiht; story changed to "the deadline has passed and the grace period is ending"; security code flagged as a documented assumption in research.md, design.md and README; dev-time kirocrew bots added to Step 3 (T3.10); rules questions saved in `docs/kiro-questions.md`. First commit `353ea9e` "Step 1: research, steering, spec" (not pushed).
+
+## 2026-12-01 (evening, UTC-4): Step 2, core engine + property tests + hooks (IN PROGRESS)
+
+**Kiro features used**
+
+- **Steering in action:** the engine follows `tech.md` without me re-reading it: bigint money, the six invariants, `.secrets/` for the TEST certificate, Spanish `userMessage` on every error.
+- **Spec:** design.md was updated where Step 2 changed a decision (own XML serializer, `.secrets/`, certificate binding). See "Decisions".
+- **Agent hooks, created with the `createHook` tool:** `.kiro/hooks/core-tests-on-save.json` (PostFileSave, matcher `packages[\\/]core[\\/]src[\\/]`, runs `node scripts/hook-run.mjs core-tests-on-save test`) and `.kiro/hooks/xsd-check-on-save.json` (PostFileSave on `data/dgii/xsd/**` or `packages/core/src/ecf.ts|xsd.ts`, runs the `xsd:check` script). Each run appends a timestamped record to `logs/hooks.log`. The tool replied "The hook will be active on the next session start". **Firing: not observed yet**; waiting for the user's Ctrl+S test.
+
+**Decisions**
+
+- Money is `bigint` end to end: quantities x100, unit prices x10,000, amounts in cents. Half-up rounding happens in exactly three places: `MontoItem`, the ITBIS-exclusive base when prices include ITBIS, and `TotalITBISn`.
+- ITBIS is computed per rate group, not per line (unit test: two 0.03 lines at 18% give 0.01, per-line rounding would give 0.02).
+- Own XML serializer (an `XNode` tree, one escape function), with `fast-xml-parser` for parsing only. Recorded in design.md section 3.
+- The `IndicadorMontoGravado=1` path divides each group by (1 + rate) per DGII's formula. `MontoTotal` can then differ from the sum of the lines by a few cents; this is exposed as `inclusiveDriftCents`, not hidden.
+- Upgraded dev dependencies after `npm audit` showed 8 advisories (2 critical, in vitest's `tinypool`, plus zod and fast-xml-parser). Now vitest 5.1.2, zod 4.6.7, fast-xml-parser 5.12.1; `npm audit`: 0 vulnerabilities.
+
+**Bugs found by the property tests**
+
+- **BUG-1, found by PROPERTY 3b (byte flip), 2026-12-01 ~19:30 UTC-4.** Exhaustive sweep over a signed type 31 document: flipping bit 0 of byte 2694 (inside `<X509Certificate>`) still verified as valid. The random property also failed after 6 runs: seed `1223435302`, shrunk 135 times to a one-line invoice, byte 2268, mask 1, again inside the certificate. Cause: `KeyInfo` is outside the signed reference (enveloped signature over the document minus `Signature`), and the damaged certificate still yielded a usable RSA public key. The DGII structure itself does not sign `KeyInfo`, so this is a gap in a naive verifier, not in the format. Fix in `src/sign.ts`: `verifyEcf` now binds the certificate (canonical DER re-encoding, valid self-signature, TEST subject, optional pin). Regression test: `test/regressions.test.ts` BUG-1. **Fix status: written, NOT yet re-run.** The shell died right after the edit (below).
+- Generator bug (in the test, not the engine): the "many lines" generator `fc.array(..., {maxLength: 150})` never produced 100+ lines in 3,000 samples, because fast-check biases array sizes small. The coverage test caught it; the generator now forces 100-160 lines. Lesson: test the generator's coverage, or a green property can mean a narrow generator.
+
+**Test status before the shell died** (vitest 5.1.2, run file by file):
+
+- `money.test.ts` + `ids.test.ts`: 17 passed
+- `totals.test.ts`: 10 passed (PROPERTY 1: 1,000 runs)
+- `ecf.test.ts`: 15 passed, 79.6 s (PROPERTY 2: 2 x 100 batches x 10 = 2,000 signed documents XSD-valid; PROPERTY 5: 500 XML + 1,000 JSON round trips; generator coverage)
+- `sign.test.ts`: 7 passed, 2 failed (the BUG-1 counterexamples above)
+- `extraction.test.ts`, `ticket.test.ts`, `issue.test.ts`, `regressions.test.ts`: written after the shell died, **never run**.
+
+**What went wrong**
+
+- About 19:31 UTC-4, after a `node` script edited `src/sign.ts`, every `execute_bash` call started returning exit code 256 with no output, even `echo`. Background processes started with `control_bash_process` showed "exited" with no output, and a probe that should have written `probe.txt` wrote nothing. The `node` edit script also had not applied. I re-made that edit with the file-edit tool. Cause unknown. Everything after that point was written without running it.
+- Earlier, a Python-free `node -e` edit command was refused by the permission parser in Step 1; this time I used small `.cjs` files for edits, which worked until the shell died.
+- The user found the cause: **Git Bash itself crashed** (`bash.exe.stackdump` pointing at `msys-2.0.dll`), not our code.
+
+## 2026-12-02 (UTC-4 evening of 12-01): Step 2 continued, fresh session
+
+**User ran the never-run tests outside Kiro:** 33 passed, 2 failed. Both failures are real bugs (BUG A, BUG B below). The certificate fix (BUG-1) passed.
+
+**The shell is still broken in the fresh session.** `execute_bash` returns exit 256 with no output for `echo alive`. A `general-task-execution` sub-agent and a `kirocrew-worker` sub-agent got the same exit 256 with no output. So I could not run `npm test` myself in this session.
+
+**Agent hooks: OBSERVED FIRING (evidence in `logs/hooks.log`, gitignored).** Neither hook needed a restart: both fired in this session on **my own file edits** (the agent's `str_replace`/`fs_write` saves count as PostFileSave). Each record carries the event JSON Kiro sends on stdin (`hook_event_name: "PostFileSave"`, `file_path`, `session_id`). Times are UTC:
+
+| Time (UTC) | Hook | Saved file | Exit | Output (summary) |
+|---|---|---|---|---|
+| 23:54:42 to 23:55:46 | core-tests-on-save | `src/invoice.ts` | 1 | 9 files, 77 tests, 1 failed: exhaustive byte flip, **byte 3849 `=/Signature>` still verified** (BUG A, independently reproduced by the hook) |
+| 23:55:46 to 23:55:50 | xsd-check-on-save | `src/ecf.ts` | 0 | `e-CF 31 E310000000001: XSD OK, firma valid, total 4,682.50`; `e-CF 32 E320000000001: XSD OK, firma valid, total 572.00`; "todo bien" |
+| 23:54:45 to 23:55:59 | core-tests-on-save | `src/ecf.ts` | 1 | 2 failed: BUG A, and a **second BUG A variant from the random property**: after 664 runs, byte 3867 mask 95 turned `</Signature>` into `</Sign>ture>` and it still verified |
+| 23:56:43 to 00:00:05 | core-tests-on-save (4 runs) | `src/sign.ts`, `src/issue.ts` | 1 | Red while I was mid-refactor (tests still called the old sync `verifyEcf`; `TypeError ... reading '31'` because no XSD was passed) |
+| **00:02:37 to 00:02:48** | **core-tests-on-save** | `src/index.ts` | **0** | **`env {"FC_RUNS":"50"}`; 9 test files passed, 84 tests passed, 9.90 s** |
+
+Observations about hooks, stated plainly:
+
+- `createHook` said "active on the next session start", but the **edited** core hook (now with `FC_RUNS=50`) took effect without a restart: the 00:02:37 run shows `env {"FC_RUNS":"50"}`.
+- The hooks' command runner works even though my `execute_bash` shell does not. The hook is currently my only way to run tests.
+- Downside: the hook fires on **every** agent save, including in the middle of a multi-file refactor. That produced 4 red runs that only meant "not finished yet", and several runs overlapped in time. Lesson: finish a refactor in as few saves as possible, or accept that red hook runs during a refactor are noise.
+- **Human Ctrl+S in the editor: not observed yet** (waiting for the user).
+
+**Bug fixes in this session**
+
+- **BUG A (found by PROPERTY 3b, exhaustive byte flip; also by the random byte-flip property).** Byte 3849 of the signed sample: `<` (0x3C) with bit 0 flipped becomes `=` (0x3D), so the closing `</Signature>` reads `=/Signature>`. The document is no longer well-formed, but xmldom accepted it and `xml-crypto` reported a valid signature, because that closing tag is not signed content. The random property found the same class (`</Sign>ture>`, byte 3867, mask 95, after 664 runs). Fix in `src/sign.ts`: `verifyEcf` is now async and returns `valid` only if the document is (1) strictly well-formed (only our XML declaration or none, then fast-xml-parser `XMLValidator`, then xmldom with warnings as errors), (2) has the exact DGII signature structure, (3) passes the certificate binding, (4) passes the RSA check, and (5) passes the official XSD for its type (libxml2). The XSD stage runs last because it is slow. Regression tests: `test/regressions.test.ts` "BUG-A" (minimized `=/Signature>` case) and "BUG-A, same class" (the XML declaration is outside canonical XML, so `version="1.1"` or `encoding="UTF-9"` are rejected).
+- **BUG B (found by the end-to-end round trip, `issue.test.ts`).** `unitPrice "1850.50"` came back as `"1850.5"`. **The cause differed from the first guess.** The XML parser already had `parseTagValue: false` and `parseAttributeValue: false`. The rewrite happened earlier, in **our own invoice schema**: `decimalField` ran `canonicalDecimal`, which strips trailing zeros. So `issueEcf` wrote `1850.5` into the XML, and the comparison with the caller's `1850.50` failed. Fix in `src/invoice.ts`: decimals are validated and kept exactly as given. The parser keeps value conversion off, now with a comment that points at the regression test. Regression tests: "BUG-B" (`1850.50` survives the issue, sign and parse cycle) and "BUG-B, same class" (RNC `000000002`, quantity `1.10`, price `0.5000` all come back byte-identical).
+
+**Other changes requested by the user**
+
+- Certificate policy is now a **test-mode setting** (`testMode`, default `true`) on `signEcf`, `verifyEcf` and `issueEcf`, not a hard rule. With `testMode: false`, the self-signed and TEST checks are skipped and the result says `certificateTrust: "chain-not-checked"`. design.md documents that production would validate the chain against the certificate authorities DGII accepts (out of scope). Tests cover both modes and pinning.
+- `FC_RUNS`: `test/helpers.ts` exports `runs(full)`. Every property uses it. The core hook passes `FC_RUNS=50` (through `scripts/hook-run.mjs KEY=VALUE` arguments, which avoids shell syntax on Windows). `npm test` uses the full counts. tech.md updated.
+
+## 2026-12-01 (evening, UTC-4): Step 2 closed (Claude Code pass)
+
+**Tooling used:** Claude Code, not a Kiro surface. Kiro's shell (Git Bash inside Kiro) kept crashing (`bash.exe.stackdump`, `msys-2.0.dll`), so the user asked Claude Code to run what Kiro could not. Credit this under "other tooling" in KIRO.md.
+
+- Full `npm test` (full fast-check runs, not `FC_RUNS=50`): **9 test files, 84 tests, all green**. So BUG-1 (certificate binding), BUG A (`=/Signature>` still verified) and BUG B (`1850.50` came back as `1850.5`) are fixed and stay fixed by their regression tests.
+- `tsc --noEmit` found one type error in `test/helpers.ts` (`r.buyer.rnc` on a union type where one branch has no `rnc`). Fixed with an `"rnc" in r.buyer` guard. Typecheck is clean.
+- T2.11 done: `scripts/check-honesty.mjs` (`npm run check`). It fails when `.kiro` is ignored, when a file claims DGII approval or submission, when Haiti framing appears, or when something looks like a private key or API key. First run: 7 hits, all false positives: the spec and steering state the rules themselves, and README/ticket say "not approved by DGII" / "no enviado a la DGII". Fix: the rule files are skipped and a claim negated just before it is accepted. Now: 58 files scanned, OK.
+- T2.10 (b) and (c) are still open. They need `createHook` (Kiro's own rule: never write hook files by hand), so they stay with Kiro.

@@ -17,7 +17,7 @@ inclusion: always
 
 ## Property-test invariants (stated up front, implemented in Step 2)
 
-Each invariant is a fast-check property with at least 1,000 runs in CI. A failing seed is saved as a regression example.
+Each invariant is a fast-check property with at least 1,000 runs in `npm test`. A failing seed is saved as a regression example. The env var `FC_RUNS` caps every property (the on-save hook uses `FC_RUNS=50` for fast feedback); never set it in `npm test` or CI.
 
 1. **Totals are exact.** For any valid invoice, the sum of line amounts per rate group equals `MontoGravadoI1/2/3` and `MontoExento`; each `TotalITBISn` equals `round2(MontoGravadoIn x rate)` (round half up on the third decimal, DGII Informe Técnico section 13); `TotalITBIS` is the sum of the groups; `MontoTotal` equals gravado + exento + ITBIS. Difference is exactly 0 cents, not "within DGII tolerance".
 2. **Every generated e-CF validates against the official XSD** (`e-CF 31`, `e-CF 32`), after signing (the XSD requires the signature slot). Shape, order and patterns are generated, not hand-picked.

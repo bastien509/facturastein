@@ -15,6 +15,7 @@ coverage/
 .env.*
 !.env.example
 certs/
+.secrets/
 *.p12
 *.pfx
 *.pem
@@ -34,5 +35,8 @@ data/dgii/txt/
 .DS_Store
 Thumbs.db
 *.log
+logs/
+packages/*/v.out
+packages/*/t.out
 .vscode/
 .idea/

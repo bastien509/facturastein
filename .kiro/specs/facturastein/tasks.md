@@ -16,18 +16,18 @@ Dates are for planning. Today is Tue 1 Dec 2026; submission deadline Fri 4 Dec 2
 
 Exit: `npm test` passes; `npx facturastein-core demo` (a script) prints a signed XML and a ticket for the canned example.
 
-- [ ] T2.1 Monorepo scaffold: root `package.json` (workspaces), `tsconfig.base.json`, Vitest, ESLint/Prettier minimal, `packages/core` skeleton. Commit. [structure]
-- [ ] T2.2 Money and rounding module (integer math, round half up at third decimal), with example tests from R 2.6 (750.5212, 750.5276). [ENG-3]
-- [ ] T2.3 ID validators (`ids`): RNC mod 11, cédula Luhn, normalizer. Tests: dataset samples (synthetic), exhaustive characterization of single-digit changes; property 4 with the amended RNC statement. [ENG-14]
-- [ ] T2.4 XSD loader and validator (`xmllint-wasm`), normalization of the e-CF 31 name defect, test that the original file still has the defect. Measure startup time. [ENG-8]
-- [ ] T2.5 Invoice model (zod), totals engine, XML builder for 31 and 32 in XSD order, parser. Properties 1, 2 (unsigned+placeholder first, then signed), 5. [ENG-1..7, ENG-15]
-- [ ] T2.6 Test certificate script `scripts/gen-test-cert.mjs` (`npm run cert:test`) and signer/verifier (`xml-crypto`, `isEmptyUri`). Property 3 including the single-byte mutation sweep. [ENG-9, ENG-10, ENG-16]
-- [ ] T2.7 Security code, QR URL builders (3 variants), golden tests against the DGII examples' shape. [ENG-11]
-- [ ] T2.8 Ticket layout, text renderer, ESC/POS encoder (58 and 80 mm, CP858, QR, cut), golden byte tests. [ENG-12, ENG-13]
-- [ ] T2.9 Deterministic Spanish number/RNC normalization helpers and the mock extractor (three canned messages). Extraction schema and property 6 with a fake model returning hostile outputs. [EXT-1, EXT-2, EXT-4, EXT-5]
-- [ ] T2.10 **Hooks with `createHook`**: (a) on save of `packages/core/**/*.ts` run the core tests; (b) on save of `data/dgii/xsd/**` warn "official XSDs are read-only"; (c) pre-tool or prompt hook that blocks writing the strings "aprobado por la DGII". Record in the journal whether each actually fired, with the real output, or "not observed". [HCK-9, HCK-10]
-- [ ] T2.11 Honesty/compliance test script: `.kiro` not in any ignore rule, forbidden claims grep, no Haiti string, no secrets. [HCK-2, HCK-9, HCK-11]
-- [ ] T2.12 Journal entry for Step 2. Commit.
+- [x] T2.1 Monorepo scaffold: root `package.json` (workspaces), `tsconfig.base.json`, Vitest, ESLint/Prettier minimal, `packages/core` skeleton. Commit. [structure]
+- [x] T2.2 Money and rounding module (integer math, round half up at third decimal), with example tests from R 2.6 (750.5212, 750.5276). [ENG-3]
+- [x] T2.3 ID validators (`ids`): RNC mod 11, cédula Luhn, normalizer. Tests: dataset samples (synthetic), exhaustive characterization of single-digit changes; property 4 with the amended RNC statement. [ENG-14]
+- [x] T2.4 XSD loader and validator (`xmllint-wasm`), normalization of the e-CF 31 name defect, test that the original file still has the defect. Measure startup time. [ENG-8]
+- [x] T2.5 Invoice model (zod), totals engine, XML builder for 31 and 32 in XSD order, parser. Properties 1, 2 (unsigned+placeholder first, then signed), 5. [ENG-1..7, ENG-15]
+- [x] T2.6 Test certificate script `scripts/gen-test-cert.mjs` (`npm run cert:test`) and signer/verifier (`xml-crypto`, `isEmptyUri`). Property 3 including the single-byte mutation sweep. [ENG-9, ENG-10, ENG-16]
+- [x] T2.7 Security code, QR URL builders (3 variants), golden tests against the DGII examples' shape. [ENG-11]
+- [x] T2.8 Ticket layout, text renderer, ESC/POS encoder (58 and 80 mm, CP858, QR, cut), golden byte tests. [ENG-12, ENG-13]
+- [x] T2.9 Deterministic Spanish number/RNC normalization helpers and the mock extractor (three canned messages). Extraction schema and property 6 with a fake model returning hostile outputs. [EXT-1, EXT-2, EXT-4, EXT-5]
+- [~] T2.10 (a) core tests + xsd check hooks made with createHook and OBSERVED FIRING (logs/hooks.log); (b) read-only XSD warning and (c) "aprobado" block hook still open, Kiro only (createHook). **Hooks with `createHook`**: (a) on save of `packages/core/**/*.ts` run the core tests; (b) on save of `data/dgii/xsd/**` warn "official XSDs are read-only"; (c) pre-tool or prompt hook that blocks writing the strings "aprobado por la DGII". Record in the journal whether each actually fired, with the real output, or "not observed". [HCK-9, HCK-10]
+- [x] T2.11 Honesty/compliance test script: `.kiro` not in any ignore rule, forbidden claims grep, no Haiti string, no secrets. [HCK-2, HCK-9, HCK-11]
+- [x] T2.12 Journal entry for Step 2. Commit.
 
 ## Step 3: RNC MCP server + Kiro Crew agents + CLI (Wed 2 Dec evening to Thu 3 Dec morning)
 

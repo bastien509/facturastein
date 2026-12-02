@@ -82,7 +82,7 @@ Ticket structure: array of typed rows (`text`, `kv`, `rule`, `qr`, `cut`) render
 
 ## 3. e-CF builder approach
 
-- Build a JS object tree in **XSD order** (type 31 and 32 builders share a base and differ in `IdDoc.FechaVencimientoSecuencia` and `Comprador`), then serialize with an XML builder (`fast-xml-parser` XMLBuilder or `xmlbuilder2`; pick in task T2.5, must escape text and keep element order). No string concatenation of user text.
+- Build a JS object tree in **XSD order** (type 31 and 32 share one builder and differ in `IdDoc.FechaVencimientoSecuencia` and `Comprador`), then serialize it. **Changed in Step 2:** instead of `fast-xml-parser`'s XMLBuilder or `xmlbuilder2`, we use a 20-line serializer of our own (`XNode` tree, every text value escaped with one function). Reason: element order is the contract with the XSD, and a library that builds from plain objects makes order implicit (key order) and adds attribute/entity options we do not want. `fast-xml-parser` is still used, only for **parsing** (round-trip property and the Auditor). No string concatenation of user text.
 - Guards before building: lengths (XSD `AlfNum` limits), allowed characters, `NumeroLinea` 1..N, money formatted as `^[0-9]{1,16}(\.[0-9]{1,2})?$` (no negative zero, no exponent), dates via a fixed-format function.
 - Totals: `MontoGravadoI1/I2/I3` and `MontoGravadoTotal`, `ITBIS1/2/3` (integers 18, 16, 0), `TotalITBIS1/2/3`, `TotalITBIS`, `MontoExento`, `MontoTotal`. Emit only groups that have lines (conditional fields, R 2.5). For ITBIS 0% emit `MontoGravadoI3`, `ITBIS3=0`, `TotalITBIS3=0.00`.
 - Payment: `TipoPago` 1 for cash/card/transfer, 2 for credit (plus `FechaLimitePago`), 3 never used. `TablaFormasPago` with one entry (code 1, 2, 3 or 4).
@@ -102,11 +102,21 @@ Ticket structure: array of typed rows (`text`, `kv`, `rule`, `qr`, `cut`) render
 | Java/C# sample via subprocess | Matches DGII's samples | Needs JDK/.NET at runtime, cannot deploy to the judges' URL | Rejected |
 | `libxmljs2` / `xml-c14n` native | Fast | Native build on Windows and in hosting, fragile | Rejected |
 
-Certificate: `node-forge` generates a 2048-bit RSA self-signed X.509 (subject `FACTURASTEIN TEST - NOT FOR DGII`, SHA-256, 1 year). PEM is written to `certs/` (ignored). For the hosted demo, the server generates an ephemeral key pair at boot (never persisted, never logged), so no secret has to be deployed.
+Certificate: `node-forge` generates a 2048-bit RSA self-signed X.509 (subject `FACTURASTEIN TEST - NOT FOR DGII`, SHA-256, 1 year). **Changed in Step 2:** `npm run cert:test` (`packages/core/scripts/make-test-cert.ts`) writes the PEMs to `.secrets/` (gitignored), as the user asked; `certs/` stays ignored too.
+
+**Certificate binding (added in Step 2, found by the byte-flip property):** `KeyInfo` is outside the signed reference (enveloped signature over the document minus `Signature`), so a changed byte inside `<X509Certificate>` did not break `xml-crypto`'s check. `verifyEcf` now also requires the certificate to re-encode to the same bytes, to be self-signed with a valid signature, to carry TEST in its subject, and (optionally) to equal a pinned certificate. The web app and the Auditor pin the server's certificate. For the hosted demo, the server generates an ephemeral key pair at boot (never persisted, never logged), so no secret has to be deployed.
 
 XSD validation: `xmllint-wasm` with the XSD text loaded from `data/dgii/xsd/`, with a one-line normalization of `name="  X"` to `name="X"` (R 2.2). Validation runs on the signed document. The XSD files are bundled for the server; WASM start cost is paid once at boot.
 
-Verification: `xml-crypto` `checkSignature` against the certificate embedded in `KeyInfo`, plus a check that the certificate is the expected test certificate (otherwise "signature is valid but certificate unknown"). The tamper demo flips one byte of the text of an element and re-verifies.
+Verification (`verifyEcf`, async; `verifyEcfBatch` for many documents). A document is `valid` only if all of these pass, in this order:
+
+1. **Strictly well-formed XML** (changed in Step 2, BUG A): only our XML declaration (`version="1.0" encoding="UTF-8"`) or none, because the declaration is outside canonical XML; then fast-xml-parser's `XMLValidator`; then xmldom with every warning as an error. A lenient parser had accepted `=/Signature>` (a broken closing tag that the signature does not cover).
+2. Exact DGII structure: one `Signature`, last child of `ECF`, the DGII algorithms, `URI=""`, only the enveloped transform, canonical base64.
+3. Certificate binding (above).
+4. RSA check (`xml-crypto` `checkSignature`).
+5. **The official XSD for the document's type** (libxml2, also a third well-formedness check). It runs last only because it is the slow stage; nothing is `valid` without it.
+
+Certificate policy is a **test-mode setting** (`testMode`, default `true`): in test mode the certificate must be self-signed and carry TEST in its subject. With `testMode: false` those checks are skipped and the result says `certificateTrust: "chain-not-checked"`. A production verifier would validate the chain against the certificate authorities DGII accepts, plus validity dates and revocation; that is out of scope because we only sign with a generated test certificate. The tamper demo flips one byte of the text of an element and re-verifies.
 
 Security code: **documented assumption, not confirmed by DGII**: first 6 characters of the base64 `SignatureValue` (R 2.8). QR payload per R 2.8.
 

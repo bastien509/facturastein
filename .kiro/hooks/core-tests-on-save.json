@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "core tests on save",
+      "trigger": "PostFileSave",
+      "description": "When a file under packages/core/src is saved, run the core test suite with every fast-check property capped at 50 runs (FC_RUNS=50) and log the result with a timestamp to logs/hooks.log. Full runs stay in npm test.",
+      "matcher": "packages[\\\\/]core[\\\\/]src[\\\\/]",
+      "action": {
+        "type": "command",
+        "command": "node scripts/hook-run.mjs core-tests-on-save test FC_RUNS=50",
+        "timeout": 300
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "facturastein",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Voice note in, signed DGII e-CF out, ticket on a thermal printer. Test certificate only; nothing is sent to DGII.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "npm run test -w @facturastein/core",
+    "typecheck": "npm run typecheck -w @facturastein/core",
+    "cert:test": "npm run cert:test -w @facturastein/core",
+    "xsd:check": "npm run xsd:check -w @facturastein/core",
+    "check": "node scripts/check-honesty.mjs"
+  }
+}

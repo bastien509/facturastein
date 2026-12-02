@@ -1,0 +1,4 @@
+* text=auto eol=lf
+data/dgii/xsd/* -text
+*.pdf binary
+*.zip binary

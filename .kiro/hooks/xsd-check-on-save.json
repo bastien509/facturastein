@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "xsd check on save",
+      "trigger": "PostFileSave",
+      "description": "When an official XSD (data/dgii/xsd) or the e-CF builder/validator (packages/core/src/ecf.ts, xsd.ts) is saved, build one sample type 31 and one type 32 invoice, sign them with a TEST certificate and validate them against the official XSD. Logs to logs/hooks.log.",
+      "matcher": "(data[\\\\/]dgii[\\\\/]xsd[\\\\/]|packages[\\\\/]core[\\\\/]src[\\\\/](ecf|xsd)\\.ts$)",
+      "action": {
+        "type": "command",
+        "command": "node scripts/hook-run.mjs xsd-check-on-save xsd:check",
+        "timeout": 120
+      }
+    }
+  ]
+}
