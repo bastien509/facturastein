@@ -13,10 +13,12 @@
     "apps/*"
   ],
   "scripts": {
-    "test": "npm run test -w @facturastein/core",
-    "typecheck": "npm run typecheck -w @facturastein/core",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
     "cert:test": "npm run cert:test -w @facturastein/core",
     "xsd:check": "npm run xsd:check -w @facturastein/core",
-    "check": "node scripts/check-honesty.mjs"
+    "check": "node scripts/check-honesty.mjs",
+    "cli": "tsx packages/cli/src/main.ts",
+    "mcp": "tsx packages/mcp-rnc/src/main.ts"
   }
 }

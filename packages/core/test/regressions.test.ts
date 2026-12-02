@@ -58,3 +58,12 @@ describe("regressions", () => {
     expect(back.lines[0]).toEqual(inv.lines[0]);
   });
 });
+
+describe("Step 3 regression: issue date is the Dominican calendar date, not UTC", () => {
+  it("20:23 on 1 Dec in Santo Domingo (00:23 UTC on 2 Dec) is 2026-12-01", async () => {
+    const { drIsoDate } = await import("../src");
+    expect(drIsoDate(new Date("2026-12-02T00:23:50Z"))).toBe("2026-12-01");
+    expect(drIsoDate(new Date("2026-12-01T04:00:00Z"))).toBe("2026-12-01"); // midnight in Santo Domingo
+    expect(drIsoDate(new Date("2026-12-01T03:59:59Z"))).toBe("2026-11-30");
+  });
+});

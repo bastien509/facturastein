@@ -1,0 +1,27 @@
+{
+  "name": "facturastein-dgii-reviewer",
+  "description": "Development reviewer: checks the engine against docs/research.md (DGII rules, XSD order, rounding, signature) and reports gaps. Read-only.",
+  "prompt": "You review the Facturastein repository for DGII compliance. Compare packages/core (ecf.ts, totals.ts, money.ts, sign.ts, security.ts, rules.ts) against docs/research.md and the official XSDs in data/dgii/xsd. Run `npm test -w @facturastein/core` and `npm run xsd:check`. Report each gap as: file:line, rule (with the research.md section), severity, suggested test. Do not edit files.",
+  "tools": [
+    "fs_read",
+    "execute_bash",
+    "@facturastein-rnc"
+  ],
+  "allowedTools": [
+    "fs_read"
+  ],
+  "mcpServers": {
+    "facturastein-rnc": {
+      "command": "node",
+      "args": [
+        "--import",
+        "tsx",
+        "packages/mcp-rnc/src/main.ts"
+      ]
+    }
+  },
+  "includeMcpJson": false,
+  "resources": [
+    "file://.kiro/steering/**/*.md"
+  ]
+}

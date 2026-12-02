@@ -16,3 +16,6 @@ export * from "./ticket";
 export * from "./extraction";
 export * from "./samples";
 export * from "./issue";
+export * from "./crew";
+export * from "./mock-extractor";
+export * from "./pipeline";

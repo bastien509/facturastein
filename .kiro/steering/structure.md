@@ -20,6 +20,8 @@ The workspace root (`factura/`) is the repo root. npm workspaces: `packages/*`, 
 │   │                            XSD validation, XMLDSig sign/verify, security code, QR URL,
 │   │                            ESC/POS encoder, ticket text, Spanish reply templates
 │   ├── mcp-rnc/                 MCP server: rnc_lookup, validate_id, search_by_name
+│   ├── ai/                      model adapters: Claude extractor (structured outputs), OpenAI
+│   │                            transcriber, mock fallback; keys only from the server env
 │   └── cli/                     `facturastein` CLI: from-text, sign, verify, print, crew-review
 ├── crew/                        crew manifest + agent prompts (Extractor, Contador,
 │                                Auditor DGII, Escritor) and how to run them with Kiro Crew
@@ -49,7 +51,7 @@ The workspace root (`factura/`) is the repo root. npm workspaces: `packages/*`, 
 
 ## Package names
 
-`@facturastein/core`, `@facturastein/mcp-rnc`, `@facturastein/cli`, `@facturastein/web`.
+`@facturastein/core`, `@facturastein/mcp-rnc`, `@facturastein/ai`, `@facturastein/cli`, `@facturastein/web`.
 
 ## Where things go
 

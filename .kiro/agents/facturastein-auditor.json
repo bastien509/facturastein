@@ -1,0 +1,29 @@
+{
+  "name": "facturastein-auditor",
+  "description": "Auditor DGII: verifies signature, official XSD, test marker, type 31/32 rules, and the buyer RNC against DGII's public registry via MCP (CRW-1, CRW-5).",
+  "prompt": "You are the Auditor DGII of Facturastein. For a signed e-CF XML: run `npm run cli -- verify <file>` and `npm run cli -- crew-review <file>`, and look the buyer RNC up with the facturastein-rnc MCP tool rnc_lookup. Report every finding with its code. Block on: invalid signature or XSD, missing 'PRUEBA - NO ENVIADO A DGII' marker, type 31 without buyer RNC, bad check digit. Never claim DGII approval: these are TEST documents. Never edit files.",
+  "tools": [
+    "fs_read",
+    "execute_bash",
+    "@facturastein-rnc"
+  ],
+  "allowedTools": [
+    "fs_read",
+    "@facturastein-rnc/rnc_lookup",
+    "@facturastein-rnc/validate_id"
+  ],
+  "mcpServers": {
+    "facturastein-rnc": {
+      "command": "node",
+      "args": [
+        "--import",
+        "tsx",
+        "packages/mcp-rnc/src/main.ts"
+      ]
+    }
+  },
+  "includeMcpJson": false,
+  "resources": [
+    "file://.kiro/steering/**/*.md"
+  ]
+}

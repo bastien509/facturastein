@@ -192,6 +192,7 @@ I could not read: the text of Ley 32-23 itself (scanned image PDF, no OCR availa
 - Contents: one file, `TMP/DGII_RNC.TXT`, **91,723,836 bytes**, timestamp inside the zip 2026-11-21 02:00 (the data is about 10 days old).
 - Format: delimited text, **pipe `|`**, **no header**, record terminator CRLF, **no BOM** (the first bytes are digits).
 - Encoding: **not UTF-8** (invalid continuation byte at offset 69) and **not valid cp1252** (byte 0x90 is undefined there). It decodes cleanly as **ISO-8859-1 (latin-1)**. Treat it as latin-1.
+- **Correction (2026-12-01, Step 3, measured by the loader):** 16 records are broken, not 22. Some span **three** physical lines (pipe counts 1+1+8), so the 43 short lines are 16 records. Total = 799,842 complete + 16 joined = 799,858 records (one is the 8-digit anomaly). The estimate below assumed two lines per broken record.
 - Rows: **799,886 physical lines**. 799,842 lines have exactly 11 fields. 44 lines (22 records) are broken by an embedded line break inside a text field, so a parser must join physical lines until it has 10 pipes. Estimated records: 799,864.
 - Columns (11, positions 0-10). Names are **inferred** from content because there is no header or documentation in the zip:
 

@@ -33,17 +33,17 @@ Exit: `npm test` passes; `npx facturastein-core demo` (a script) prints a signed
 
 Exit: Kiro calls the MCP server for real; the CLI runs end to end offline; crew agents exist and one real run is documented.
 
-- [ ] T3.1 `scripts/fetch-rnc.mjs` per the plan in `docs/research.md` section 4, plus `scripts/fetch-dgii-docs.mjs`. [MCP-6]
-- [ ] T3.2 Dataset loader (latin-1, broken-record join), synthetic fixture `data/fixtures/rnc-sample.txt`, measure load time and memory with the real file (journal). [MCP-6, MCP-7, MCP-9]
-- [ ] T3.3 MCP server: `validate_id`, `rnc_lookup`, then `search_by_name` (cut if late). Tests with the SDK in-memory transport. [MCP-1..5]
-- [ ] T3.4 Register in `.kiro/settings/mcp.json`; **call the tools from Kiro** (a real `rnc_lookup` on a synthetic RNC and on a real-format invalid one); paste the actual result in the journal. [MCP-8]
-- [ ] T3.5 Crew roles as code: Contador and Auditor modules, Extractor and Escritor adapters, crew report type. [CRW-1, CRW-2, CRW-5, CRW-6]
-- [ ] T3.6 Custom agents in `.kiro/agents/*.json` (four roles) and `crew/README.md`. **Verify** whether the IDE lists/loads them; create Crew bots with `kirocrew agent create`; run one `kirocrew spawn run --agent ...` on a sample; journal the true outcome. [CRW-3, CRW-4]
+- [x] T3.1 `scripts/fetch-rnc.mjs` per the plan in `docs/research.md` section 4, plus `scripts/fetch-dgii-docs.mjs`. [MCP-6]
+- [x] T3.2 Dataset loader (latin-1, broken-record join), synthetic fixture `data/fixtures/rnc-sample.txt`, measure load time and memory with the real file (journal). [MCP-6, MCP-7, MCP-9]
+- [x] T3.3 MCP server: `validate_id`, `rnc_lookup`, then `search_by_name` (cut if late). Tests with the SDK in-memory transport. [MCP-1..5]
+- [~] T3.4 (registered in .kiro/settings/mcp.json and tested over stdio with a real MCP client; the call FROM KIRO is still to do, Kiro only) Register in `.kiro/settings/mcp.json`; **call the tools from Kiro** (a real `rnc_lookup` on a synthetic RNC and on a real-format invalid one); paste the actual result in the journal. [MCP-8]
+- [x] T3.5 Crew roles as code: Contador and Auditor modules, Extractor and Escritor adapters, crew report type. [CRW-1, CRW-2, CRW-5, CRW-6]
+- [~] T3.6 (six agent JSONs in .kiro/agents + crew/README.md; IDE load check and the kirocrew spawn run are Kiro only) Custom agents in `.kiro/agents/*.json` (four roles) and `crew/README.md`. **Verify** whether the IDE lists/loads them; create Crew bots with `kirocrew agent create`; run one `kirocrew spawn run --agent ...` on a sample; journal the true outcome. [CRW-3, CRW-4]
 - [ ] T3.7 Powers check: look in the IDE Powers panel for testing/MCP/docs powers; install what exists or author a small local power (`POWER.md`, `mcp.json`, `steering/`); journal. [R8]
 - [ ] T3.8 Kiro CLI: re-check whether it can be installed; if yes use it once for a crew-review run; otherwise record "not installed". [R9]
-- [ ] T3.9 CLI: `from-text`, `verify`, `print --dry-run`, `rnc`, `crew-review`. [CLI-1..6]
-- [ ] T3.10 **Real kirocrew bots for development work** (in addition to the app roles): create at least a *DGII-compliance reviewer* and a *security reviewer* with `kirocrew agent create` + `.kiro/agents` templates, run them on this repo with `kirocrew spawn run`, and journal exactly what they found (and what failed). Fix or log each finding.
-- [ ] T3.11 Journal entry for Step 3. Commit.
+- [x] T3.9 CLI: `from-text`, `verify`, `print --dry-run`, `rnc`, `crew-review`. [CLI-1..6]
+- [~] T3.10 (dgii-reviewer and security-reviewer agents defined; running them with kirocrew is Kiro only) **Real kirocrew bots for development work** (in addition to the app roles): create at least a *DGII-compliance reviewer* and a *security reviewer* with `kirocrew agent create` + `.kiro/agents` templates, run them on this repo with `kirocrew spawn run`, and journal exactly what they found (and what failed). Fix or log each finding.
+- [x] T3.11 Journal entry for Step 3. Commit.
 
 ## Step 4: web app (Thu 3 Dec, daytime)
 

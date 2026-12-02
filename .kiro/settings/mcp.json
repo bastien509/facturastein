@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "facturastein-rnc": {
+      "command": "node",
+      "args": ["--import", "tsx", "packages/mcp-rnc/src/main.ts"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}

@@ -30,3 +30,12 @@ export function parseDgiiDateTime(s: string): Date {
   const ms = Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4]), Number(m[5]), Number(m[6])) - DR_OFFSET_MS;
   return new Date(ms);
 }
+
+/**
+ * Instant -> ISO calendar date in Dominican time ("2026-12-01"). Use this for FechaEmision, never
+ * toISOString(): at 20:00 in Santo Domingo the UTC date is already the next day (Step 3 bug, regression test).
+ */
+export function drIsoDate(d: Date): string {
+  const t = new Date(d.getTime() + DR_OFFSET_MS);
+  return `${t.getUTCFullYear()}-${p2(t.getUTCMonth() + 1)}-${p2(t.getUTCDate())}`;
+}
