@@ -12,7 +12,7 @@ Rule for the first minute: a judge must know the **problem**, **who it is for**,
 | 1:20-1:38 | Click "Tamper one byte". The receipt cracks red, "MontoTotal changed from 4682.50 to 5682.50. The Contador caught it too." | "And it can prove it. Change one byte of the signed invoice, and the signature breaks. The Contador catches it too, independently." |
 | 1:38-1:55 | Type a free sale in English: "a guy bought 6 cold Presidentes, 150 each, paid with card". Then click "A price is missing": the bot asks | "You can type anything. If a price is missing, it asks. It never invents a number on a tax document." |
 | 1:55-2:20 | Kiro: the steering files, `tasks.md` with ticks, the hook JSON, `hooks.log` showing the red run on `=/Signature>`, `.kiro/settings/mcp.json`, the agents folder | "We built it with Kiro. Steering set the rules. The spec became 49 tasks and our property tests. An agent hook runs the tests on every save, and it caught a real signature bug on its own. We wrote an MCP server over the 800,000-record DGII registry." |
-| 2:20-2:35 | Phone, Spanish UI, receipt; the dashboard; README measured-results table | "It works on her phone, in Spanish. 125 tests, a thousand random invoices signed and verified, and zero accessibility violations." |
+| 2:20-2:35 | Phone, Spanish UI, receipt; the dashboard; README measured-results table | "It works on her phone, in Spanish. 140 tests, a thousand random invoices signed and verified, and zero accessibility violations." |
 | 2:35-2:45 | End card: facturastein.com, GitHub URL, "TEST documents. Nothing is sent to the DGII." | "Facturastein. Talk to it like WhatsApp. Get an invoice that holds up. Try it at facturastein dot com." |
 
 ## Honesty checks for the video

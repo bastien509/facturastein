@@ -72,7 +72,7 @@ All numbers come from this repo's own runs on 2026-12-01.
 
 | What | Result |
 |---|---|
-| Automated tests | **125 passing**: core 96, RNC MCP server 11, AI adapters 4, web API 14 |
+| Automated tests | **140 passing**: core 97, RNC MCP server 11, AI adapters 4, web API 28 (15 added by Kiro's security pass on 2 Dec) |
 | Property-based tests (fast-check) | 7 properties, e.g. **1,000 random invoices signed and verified**, every generated e-CF passes the official XSD, the Contador's recount equals the engine **to the cent** |
 | Tamper detection | Exhaustive sweep: **every byte** of a signed type 31 and type 32 document, bit-flipped, must fail verification |
 | Accessibility (axe-core 4.14) | **0 violations** on 4 screens (desktop EN empty, issued, tampered; phone ES issued): `node scripts/a11y.mjs` |
@@ -132,7 +132,7 @@ scripts/           honesty check, RNC fetch, accessibility check, screenshots
 
 ## Built with Kiro
 
-The project started from Kiro steering and a Kiro spec (68 EARS requirements, 49 tasks). Agent hooks run the tests on every save, and one of them caught a real signature bug. There is an MCP server and six custom agents. What worked, what did not, and what was done outside Kiro is in **[docs/KIRO.md](docs/KIRO.md)**, backed by the day-by-day **[Kiro journal](docs/kiro-journal.md)**.
+The project started from Kiro steering and a Kiro spec (68 EARS requirements, 49 tasks). Agent hooks run the tests on every save, and one of them caught a real signature bug. There is an MCP server and six custom agents. On 2 Dec, Kiro followed our security-reviewer agent, found 13 issues, fixed the serious ones with regression tests and proved the tests fail on the old code (recorded on video). What worked, what did not, and what was done outside Kiro is in **[docs/KIRO.md](docs/KIRO.md)**, backed by the day-by-day **[Kiro journal](docs/kiro-journal.md)**.
 
 ## Security and privacy
 

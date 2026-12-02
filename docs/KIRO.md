@@ -15,7 +15,9 @@ Answers to the eight Kiro questions in the Kiroween rules ([kiro-questions.md](k
 
 Six agents in [.kiro/agents/](../.kiro/agents): four match the runtime crew (`facturastein-extractor`, `-contador`, `-auditor`, `-escritor`) and two are development reviewers (`facturastein-dgii-reviewer`, `facturastein-security-reviewer`). Each loads the steering, is read-only except for running the CLI and tests, and the ones that need the registry start our MCP server themselves.
 
-**Impact:** writing the agents forced us to decide what each crew role may and may not do, and that became the runtime design. The Contador and the Auditor are deterministic code; the model is only allowed to extract. The web app runs the same roles in code ([packages/core/src/crew.ts](../packages/core/src/crew.ts)), so the demo never depends on an agent runtime being up. Agents running inside the IDE or Crew: **not observed yet**.
+**Impact:** writing the agents forced us to decide what each crew role may and may not do, and that became the runtime design. The Contador and the Auditor are deterministic code; the model is only allowed to extract. The web app runs the same roles in code ([packages/core/src/crew.ts](../packages/core/src/crew.ts)), so the demo never depends on an agent runtime being up.
+
+**Observed on 2 Dec 2026 (recorded on video):** in a Kiro IDE chat, Kiro read `.kiro/agents/facturastein-security-reviewer.json` and followed its prompt and read-only limit. It reviewed `sign.ts` and `app.ts` and reported 13 findings with file and line. In the next turn Kiro fixed the High and Medium ones, added regression tests, proved they fail on the old code, and logged it all (journal, "Kiro security pass"). Honest limit: Kiro IDE 1.5.44's agent picker lists built-in and global agents only, so our workspace agents were *followed* from their files, not selected from the picker. A `kirocrew spawn run`: **not observed**.
 
 ## 3. Agent hooks
 
@@ -25,6 +27,8 @@ Two hooks, created with Kiro's `createHook` tool (never hand-written):
 - [xsd-check-on-save](../.kiro/hooks/xsd-check-on-save.json): on a save of an official XSD or the e-CF builder, build, sign and XSD-validate one type 31 and one type 32 sample.
 
 **Observed firing** (journal, "Step 2 continued"): both fired on Kiro's own file edits, with timestamps and exit codes in `logs/hooks.log`. The core hook **independently reproduced a real bug**: flipping one bit turned `</Signature>` into `=/Signature>` and the document still verified. After the fix it went green (84 tests, 9.9 s with `FC_RUNS=50`).
+
+**Observed again on 2 Dec 2026 (recorded on video):** Kiro's chat showed "1 hook triggered" and "Run Command Hook: core tests on save" after Kiro's agent saved `money.ts`; both runs exited 0. The hook also fired during Kiro's security fixes. Two things we learned: these hooks fire on **agent** saves, not on a human Ctrl+S in the editor; and the hook script runs every workspace's tests (125, later 140), not only core as its description says. Kiro noticed that mismatch itself.
 
 **How it helped:** while Kiro's shell was dead, the hooks were the only way Kiro could still run tests. **The honest downside:** they fire on every agent save, so a multi-file refactor produced four red runs that only meant "not finished yet".
 

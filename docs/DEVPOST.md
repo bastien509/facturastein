@@ -44,7 +44,7 @@ One official DGII schema doesn't even compile: a type name has a leading space. 
 
 ### Accomplishments
 
-125 tests, 1,000 random invoices signed and verified, every single byte of a signed invoice tamper-tested, zero accessibility violations, and real Claude answering on the live site in 2 to 5 seconds.
+140 tests, 1,000 random invoices signed and verified, every single byte of a signed invoice tamper-tested, zero accessibility violations, and real Claude answering on the live site in 2 to 5 seconds.
 
 ### What I learned
 
