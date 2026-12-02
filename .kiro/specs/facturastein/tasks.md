@@ -56,7 +56,7 @@ Exit: public URL with no login; canned demo works offline; real AI works when th
 - [x] T4.5 Actions: print (58/80 mm CSS), download XML, download ESC/POS, verify signature, "Alterar un byte" demo, WebSerial print where available. [WEB-5, WEB-6]
 - [x] T4.6 Dashboard with IndexedDB and CSV export. [WEB-7]
 - [~] T4.7 Lab theme, spooky-with-purpose elements (verified-signature glow, tamper crack, stitch dividers), reduced motion, contrast script. [WEB-10]
-- [ ] T4.8 Deploy, test from a clean browser profile and a phone. [HCK-3]
+- [x] T4.8 Deploy, test from a clean browser profile and a phone. [HCK-3]
 - [ ] T4.9 Stretch: RFCE XML for type 32 under RD$250,000.
 - [x] T4.10 Journal entry for Step 4. Commit.
 

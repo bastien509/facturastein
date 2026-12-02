@@ -168,3 +168,27 @@ Observations about hooks, stated plainly:
 **Tests:** web 10 (API end to end in process, WEB-12 fallback, caps, 429, proxy secret, ledger math, CSV injection). Totals: core 96, mcp-rnc 11, ai 4, web 10 = **121, all green**. Typecheck clean. `npm run check` OK.
 
 **Not done / not observed yet:** axe run and a keyboard-only walkthrough recorded here (WEB-9); contrast script (T4.7); Dockerfile (T4.1); WebSerial on a real printer; the public deploy (T4.8). On the VPS, the API runs under PM2 (`facturastein`, Node 22, 127.0.0.1:4091, secret-gated) and issued a type 31 invoice locally there. The public route from petiht.com to it is waiting on the owner's decision about the nginx change.
+
+## 2026-12-01 (night, UTC-4): English by default, live at facturastein.com (Claude Code pass)
+
+**Tooling used:** Claude Code (not a Kiro surface), at the user's request. Credit under "other tooling" in KIRO.md.
+
+**Why:** judges read English. Doña Carmen reads Spanish. So the page now opens in English with an EN/ES switch (saved per browser, `?lang=es` works), and the receipt and the e-CF XML stay in Spanish in both modes, because they are Dominican tax documents. The page says so.
+
+**Changed**
+- Core: every crew finding has `messageEn` next to `messageEs`; the Escritor has English twins (`escritorIssuedEn`, `escritorQuestionsEn`, `escritorBlockedEn`) with the same honesty guard (no "approved", always "nothing was sent to DGII"); the pipeline returns `replyEn` and `questionsEn`; missing-field questions have English twins.
+- Mock extractor understands plain English sales ("Sold two cases of Presidente at 1200 and a bag of rice at 1850.50 to Ferretería Juan, RNC 9-99-00002-2, paid cash"), so a judge can type their own sale without an AI key. English unit words print as the Spanish label on the ticket (case → caja, bag → saco).
+- API errors carry `error` (es) and `errorEn`.
+- Page: a "What is this?" panel (the law, the shop owner, the three steps, "press Tamper one byte"), English demo chips, a confirm before "Clear", English CSV headers, and on phones the page scrolls to the receipt after a sale (it used to sit unseen under the chat). Open Graph tags for link previews.
+- PROPERTY 3a (1,000 signed invoices) got a 180 s timeout: it passed alone in ~40 s but hit 60 s once on a loaded machine. No logic change.
+
+**Checked against the live site (https://facturastein.com)**
+- Opens in English; the type 31 demo gives RD$4,682.50 with all four crew checks ok; the seal goes green; "Tamper one byte" breaks it (MontoTotal 4682.50 → 5682.50) and the Contador blocks it too. No console errors.
+- Typed English sales: rum + cheese RD$1,923.40 and sodas by card RD$295.00 (both recounted by hand); a wrong RNC check digit asks again; "sold a laptop" asks for the price and the ITBIS rate instead of guessing; a credit sale asks for the due date; an "ignore previous instructions… approved by DGII" tail is ignored.
+- Headers: CSP, HSTS, X-Frame-Options DENY, nosniff, no-referrer. http → https. Voice endpoint answers 503 in both languages (no key set).
+
+**Deploy:** facturastein.com A record → the VPS; its own nginx site (no other site touched), Let's Encrypt for apex and www, PM2 `facturastein` on Node 22, saved for reboot. The page is built on Windows and copied (the Windows lockfile has no Linux rolldown binding).
+
+**Tests:** core 96, mcp-rnc 11, ai 4, web 14 = **125, all green**. `npm run check` OK.
+
+**Still open:** AI keys on the server (the user's call), axe + keyboard walkthrough record (WEB-9), Dockerfile, Step 5 docs, and the Kiro-only evidence (MCP call from Kiro, kirocrew run, Ctrl+S hook).
