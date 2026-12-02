@@ -142,3 +142,29 @@ Observations about hooks, stated plainly:
 - npm's optional-dependency bug removed rolldown's Windows binary after each install (`Cannot find native binding`). Workaround: reinstall `@rolldown/binding-win32-x64-msvc@1.3.4` with `--no-save`. CI (Linux) is not affected.
 
 **Tests:** core 96 (10 files), mcp-rnc 11, ai 4, all green. Typecheck clean. `npm run check` OK.
+
+## 2026-12-01 (late night, UTC-4): Step 4, web app (Claude Code pass)
+
+**Tooling used:** Claude Code (not a Kiro surface), at the user's request ("finish the project, test and run it; Kiro will only push"). Credit under "other tooling" in KIRO.md. Design picked by the user from three options: **C + A's ticket**, a live pipeline strip (Voz → Extractor → Contador → Auditor DGII → Escritor → Ticket) that lights up stage by stage, and a paper ticket that glows green when the signature verifies and cracks red when tampered.
+
+**Built**
+- `apps/web/server` (Hono): `GET /api/health`, `POST /api/issue` (runs `runPipeline`), `POST /api/verify` (with `tamper: true` for the "Alterar un byte" demo), `POST /api/transcribe` (only when `OPENAI_API_KEY` is set). Per-IP rate limit (30 per 5 min), 4,000-character text cap, 1 MB audio cap, strict CSP and security headers, no invoice storage (WEB-7, WEB-11). Route names differ from tasks.md T4.2 (`/api/extract` + `/api/build`): one `/api/issue` call runs the whole pipeline, so the crew cannot be skipped from the browser.
+- WEB-12: if the AI provider fails, the three canned demo messages fall back to the mock and the reply says "mock (demo sin conexión a la IA)". Any other text is not faked.
+- Optional `PROXY_SECRET`: when set, `/api/*` requires the `X-Facturastein-Proxy` header (timing-safe compare), and only then is `X-Forwarded-For` trusted for the rate limit. Used behind the petiht.com PHP proxy (`deploy/petiht/`).
+- `apps/web/src` (React 19, Vite 8), Spanish UI: honesty pill and extractor badge in the header; WhatsApp-style chat with three demo chips; an editable transcript and a mic button when transcription exists (WEB-1..3); reply bubbles with crew chips; the ticket uses core's `ticketHtml`, plus e-NCF, totals and the security code spelled out ("N minúscula, R mayúscula, cero…"); actions Verificar firma, Alterar un byte, Imprimir (58/80 mm print CSS), Descargar XML, Descargar ESC/POS, and "Imprimir en la térmica" where WebSerial exists (WEB-4..6); a dashboard in IndexedDB with BigInt cent sums and CSV export (formula cells neutralized) (WEB-7). Dark lab theme with no purple, `prefers-reduced-motion` respected, skip link, live region, native buttons (WEB-9/10).
+
+**Run and checked in a browser (local server, mock extractor)**
+- Demo 1: type 31, E31…, RD$4,682.50, ITBIS RD$432.00, all four crew chips ok, RNC 999000022 found in the synthetic fixture, the seal turns green on its own.
+- "Alterar un byte": MontoTotal 4682.50 → 5682.50, the signature fails, the ticket cracks red, and the Contador also blocks it.
+- Demo 2: type 32, RD$656.96 (2 × 236 + 18% ITBIS 84.96 + recarga 100 at 0%), signature verified.
+- Demo 3 (missing price): no invoice; the bot asks "¿A cómo vendiste Pan, funda?".
+- 375 px wide: no horizontal scroll; the strip wraps to two rows.
+
+**Bugs caught in this step**
+- **Blank page after the first send.** A `useEffect` returned the value of `scrollIntoView(...)`, which is a Promise in current Chromium; React called it as a cleanup ("destroy is not a function") and unmounted the app. Fix: braces, and scroll only the chat log (the page no longer jumps).
+- `formatCentsDisplay` has no currency prefix; the API now sends `RD$…` (test caught it).
+- The same npm optional-dependency bug hit `lightningcss` (`Cannot find module '../lightningcss.win32-x64-msvc.node'`). Same `--no-save` workaround.
+
+**Tests:** web 10 (API end to end in process, WEB-12 fallback, caps, 429, proxy secret, ledger math, CSV injection). Totals: core 96, mcp-rnc 11, ai 4, web 10 = **121, all green**. Typecheck clean. `npm run check` OK.
+
+**Not done / not observed yet:** axe run and a keyboard-only walkthrough recorded here (WEB-9); contrast script (T4.7); Dockerfile (T4.1); WebSerial on a real printer; the public deploy (T4.8). On the VPS, the API runs under PM2 (`facturastein`, Node 22, 127.0.0.1:4091, secret-gated) and issued a type 31 invoice locally there. The public route from petiht.com to it is waiting on the owner's decision about the nginx change.

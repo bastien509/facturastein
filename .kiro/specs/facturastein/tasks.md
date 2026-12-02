@@ -49,16 +49,16 @@ Exit: Kiro calls the MCP server for real; the CLI runs end to end offline; crew 
 
 Exit: public URL with no login; canned demo works offline; real AI works when the key is set.
 
-- [ ] T4.1 Scaffold `apps/web` (Vite + React + TS), Hono API, Dockerfile, pick host, first deploy of an empty page the same day (de-risk hosting early). [WEB-11]
-- [ ] T4.2 `/api/extract` (provider adapter + mock), `/api/build` (core), `/api/transcribe` (provider adapter + mock), rate limit, size caps, server-only key. [EXT-5, WEB-11, WEB-12]
-- [ ] T4.3 Chat UI: text input, voice recording, editable transcript, loading and error states in Spanish. [WEB-1..3]
-- [ ] T4.4 Reply bubble: Escritor message, crew review chips, ticket preview, QR, security code in words, honesty banner. [WEB-4, WEB-8]
-- [ ] T4.5 Actions: print (58/80 mm CSS), download XML, download ESC/POS, verify signature, "Alterar un byte" demo, WebSerial print where available. [WEB-5, WEB-6]
-- [ ] T4.6 Dashboard with IndexedDB and CSV export. [WEB-7]
-- [ ] T4.7 Lab theme, spooky-with-purpose elements (verified-signature glow, tamper crack, stitch dividers), reduced motion, contrast script. [WEB-10]
+- [~] T4.1 Scaffold `apps/web` (Vite + React + TS), Hono API, Dockerfile, pick host, first deploy of an empty page the same day (de-risk hosting early). [WEB-11]
+- [x] T4.2 `/api/extract` (provider adapter + mock), `/api/build` (core), `/api/transcribe` (provider adapter + mock), rate limit, size caps, server-only key. [EXT-5, WEB-11, WEB-12]
+- [x] T4.3 Chat UI: text input, voice recording, editable transcript, loading and error states in Spanish. [WEB-1..3]
+- [x] T4.4 Reply bubble: Escritor message, crew review chips, ticket preview, QR, security code in words, honesty banner. [WEB-4, WEB-8]
+- [x] T4.5 Actions: print (58/80 mm CSS), download XML, download ESC/POS, verify signature, "Alterar un byte" demo, WebSerial print where available. [WEB-5, WEB-6]
+- [x] T4.6 Dashboard with IndexedDB and CSV export. [WEB-7]
+- [~] T4.7 Lab theme, spooky-with-purpose elements (verified-signature glow, tamper crack, stitch dividers), reduced motion, contrast script. [WEB-10]
 - [ ] T4.8 Deploy, test from a clean browser profile and a phone. [HCK-3]
 - [ ] T4.9 Stretch: RFCE XML for type 32 under RD$250,000.
-- [ ] T4.10 Journal entry for Step 4. Commit.
+- [x] T4.10 Journal entry for Step 4. Commit.
 
 ## Step 5: security/accessibility pass, docs, video, GitHub (Thu 3 Dec night to Fri 4 Dec before noon PT)
 
