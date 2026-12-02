@@ -230,6 +230,7 @@ export function App() {
         </div>
       </header>
 
+      <main id="main">
       <details className="intro" open>
         <summary>{t.introTitle}</summary>
         <p>{t.introBody}</p>
@@ -250,7 +251,7 @@ export function App() {
         ))}
       </ol>
 
-      <main className="grid">
+      <div className="grid">
         <section className="chat" aria-label={t.chatLabel}>
           <div className="chat-head">
             <span className="avatar" aria-hidden="true">F</span>
@@ -259,7 +260,8 @@ export function App() {
               <small>{t.shop}</small>
             </div>
           </div>
-          <div className="messages" role="log" aria-live="off">
+          {/* tabIndex: keyboard users can focus the log and scroll it with the arrow keys (axe scrollable-region-focusable). */}
+          <div className="messages" role="log" aria-live="off" aria-label={t.chatLabel} tabIndex={0}>
             {turns.map((turn) => (
               <div key={turn.id} className={`bubble ${turn.from} ${turn.error ? "err" : ""}`}>
                 <p>{pick(turn)}</p>
@@ -358,7 +360,7 @@ export function App() {
             </div>
           )}
         </section>
-      </main>
+      </div>
 
       <section className="dash" aria-labelledby="dash-h">
         <div className="dash-head">
@@ -385,7 +387,7 @@ export function App() {
           <Kpi label={t.total} value={money(sum.total)} sub={`31: ${money(sum.total31)} · 32: ${money(sum.total32)}`} />
         </div>
         {rows.length > 0 && (
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label={t.tableCaption} tabIndex={0}>
             <table>
               <caption className="sr">{t.tableCaption}</caption>
               <thead><tr><th scope="col">e-NCF</th><th scope="col">{t.type}</th><th scope="col">{t.buyer}</th><th scope="col" className="num">ITBIS</th><th scope="col" className="num">{t.total}</th></tr></thead>
@@ -405,6 +407,7 @@ export function App() {
         )}
         <p className="fine">{t.fine}</p>
       </section>
+      </main>
 
       <footer className="foot">
         <p>{t.footer} {t.honesty}.</p>

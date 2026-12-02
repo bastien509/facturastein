@@ -24,5 +24,8 @@
     "web:api": "npm run dev:api -w @facturastein/web",
     "web:build": "npm run build -w @facturastein/web",
     "web:start": "npm run start -w @facturastein/web"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1"
   }
 }
