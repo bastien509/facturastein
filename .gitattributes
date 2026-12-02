@@ -2,3 +2,6 @@
 data/dgii/xsd/* -text
 *.pdf binary
 *.zip binary
+
+# DGII-format fixture: keep CRLF and latin-1 bytes exactly (it mirrors the real RNC file)
+data/fixtures/rnc-sample.txt -text
