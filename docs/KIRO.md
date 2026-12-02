@@ -40,7 +40,7 @@ Two hooks, created with Kiro's `createHook` tool (never hand-written):
 
 Three files, all `inclusion: always`: [product.md](../.kiro/steering/product.md) (problem, persona Doña Carmen, honesty rule, business model, "do not"), [tech.md](../.kiro/steering/tech.md) (bigint money, the six invariants, signing, security), [structure.md](../.kiro/steering/structure.md) (packages and dependency direction).
 
-**What made the biggest difference:** a short, non-negotiable **honesty rule**: never claim DGII approval or submission, and print `PRUEBA - NO ENVIADO A DGII` everywhere. It is enforced three ways: by the steering, by a guard in the Escritor, and by `scripts/check-honesty.mjs` (`npm run check`), which fails the build on an approval claim, Haiti framing, a secret, or an ignored `.kiro`. Observed: Kiro received each steering file back as an injected rule right after writing it, and later code followed `tech.md` without being told again (journal, Steps 1 and 2).
+**What made the biggest difference:** a short, non-negotiable **honesty rule**: never claim DGII approval or submission, and print `PRUEBA - NO ENVIADO A DGII` everywhere. It is enforced three ways: by the steering, by a guard in the Escritor, and by `scripts/check-honesty.mjs` (`npm run check`), which fails the build on an approval claim, off-brief framing, a secret, or an ignored `.kiro`. Observed: Kiro received each steering file back as an injected rule right after writing it, and later code followed `tech.md` without being told again (journal, Steps 1 and 2).
 
 ## 6. MCP
 

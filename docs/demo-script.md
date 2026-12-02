@@ -18,7 +18,7 @@ Rule for the first minute: a judge must know the **problem**, **who it is for**,
 ## Honesty checks for the video
 
 - Say "test certificate" or "TEST" at least once on screen (the pill is always visible).
-- Never say or show "approved by the DGII", "accepted" or "sent to the DGII".
+- Do not say or show any claim of DGII approval, acceptance or submission.
 - Only synthetic data: Ferretería Juan, RNC 9-99-00002-2 (999xxxxx range), Doña Carmen (persona).
 - If a Kiro shot is not real yet (Crew run, Kiro calling MCP), do not show it.
 
