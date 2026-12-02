@@ -103,10 +103,15 @@ export function money(cents: bigint): string {
 const csvCell = (v: string) => (/[",\n]/.test(v) || /^[=+\-@]/.test(v) ? `"${v.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"` : v);
 const dec = (c: string) => money(BigInt(c)).replace("RD$", "").replace(/,/g, "");
 
-export function toCsv(rows: LedgerRow[]): string {
-  const head = ["e-NCF", "Tipo", "Fecha", "Comprador", "Subtotal", "ITBIS 18%", "ITBIS 16%", "ITBIS total", "Total", "Estado"];
+const CSV_HEAD = {
+  es: ["e-NCF", "Tipo", "Fecha", "Comprador", "Subtotal", "ITBIS 18%", "ITBIS 16%", "ITBIS total", "Total", "Estado"],
+  en: ["e-NCF", "Type", "Date", "Buyer", "Subtotal", "ITBIS 18%", "ITBIS 16%", "ITBIS total", "Total", "Status"],
+};
+
+export function toCsv(rows: LedgerRow[], lang: "es" | "en" = "es"): string {
+  const head = CSV_HEAD[lang];
   const body = rows.map((r) =>
-    [r.encf, String(r.docType), r.issueDate, r.buyer, dec((BigInt(r.gravadoCents) + BigInt(r.exentoCents)).toString()), dec(r.itbis18Cents), dec(r.itbis16Cents), dec(r.itbisCents), dec(r.totalCents), "PRUEBA - NO ENVIADO A DGII"]
+    [r.encf, String(r.docType), r.issueDate, r.buyer, dec((BigInt(r.gravadoCents) + BigInt(r.exentoCents)).toString()), dec(r.itbis18Cents), dec(r.itbis16Cents), dec(r.itbisCents), dec(r.totalCents), lang === "en" ? "TEST - NOT SENT TO DGII" : "PRUEBA - NO ENVIADO A DGII"]
       .map(csvCell)
       .join(","),
   );

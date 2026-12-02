@@ -28,7 +28,7 @@ describe("web API", () => {
   });
 
   it("issues the type 31 demo with a verified signature and the four crew roles ok", async () => {
-    const res = await post(make(), "/api/issue", { message: DEMO_MESSAGES[0].text });
+    const res = await post(make(), "/api/issue", { message: DEMO_MESSAGES[0].text.es });
     const r = await res.json();
     expect(r.status).toBe("issued");
     expect(r.invoice.docType).toBe(31);
@@ -42,7 +42,7 @@ describe("web API", () => {
   });
 
   it("'Alterar un byte' breaks the signature and the Contador blocks it", async () => {
-    const r = await (await post(make(), "/api/issue", { message: DEMO_MESSAGES[1].text })).json();
+    const r = await (await post(make(), "/api/issue", { message: DEMO_MESSAGES[1].text.es })).json();
     expect(r.invoice.docType).toBe(32);
     const v = await (await post(make(), "/api/verify", { xml: r.invoice.xml, tamper: true })).json();
     expect(v.status).not.toBe("valid");
@@ -51,16 +51,16 @@ describe("web API", () => {
   });
 
   it("asks a question instead of inventing a missing price", async () => {
-    const r = await (await post(make(), "/api/issue", { message: DEMO_MESSAGES[2].text })).json();
+    const r = await (await post(make(), "/api/issue", { message: DEMO_MESSAGES[2].text.es })).json();
     expect(r.status).toBe("needs_info");
     expect(r.invoice).toBeUndefined();
   });
 
   it("WEB-12: AI down -> canned demos fall back to the labelled mock; other text does not", async () => {
     const down: Extractor = { name: "claude-opus-5-5", extract: async () => ({ error: "unreachable" }) };
-    const ok = await (await post(make(down), "/api/issue", { message: DEMO_MESSAGES[0].text })).json();
+    const ok = await (await post(make(down), "/api/issue", { message: DEMO_MESSAGES[0].text.es })).json();
     expect(ok.status).toBe("issued");
-    expect(ok.extractor).toMatch(/sin conexión/);
+    expect(ok.extractor).toMatch(/offline/);
     const other = await (await post(make(down), "/api/issue", { message: "Vendí una cosa rara a 50" })).json();
     expect(other.status).not.toBe("issued");
   });
@@ -70,7 +70,7 @@ describe("web API", () => {
     expect((await post(make(), "/api/issue", { message: "x".repeat(4001) })).status).toBe(413);
     const app = make(mockExtractor, { max: 2, windowMs: 60_000 });
     const codes = [];
-    for (let i = 0; i < 3; i++) codes.push((await post(app, "/api/issue", { message: DEMO_MESSAGES[1].text })).status);
+    for (let i = 0; i < 3; i++) codes.push((await post(app, "/api/issue", { message: DEMO_MESSAGES[1].text.es })).status);
     expect(codes).toEqual([200, 200, 429]);
   });
 
@@ -104,5 +104,33 @@ describe("proxy secret", () => {
     expect((await app.request("/api/health")).status).toBe(403);
     expect((await app.request("/api/health", { headers: { "x-facturastein-proxy": "wrong-value!" } })).status).toBe(403);
     expect((await app.request("/api/health", { headers: { "x-facturastein-proxy": "s3cret-value" } })).status).toBe(200);
+  });
+});
+
+describe("English (web demo default language)", () => {
+  it("issues the English type 31 demo with English reply and crew findings; the receipt stays Spanish", async () => {
+    const r = await (await post(make(), "/api/issue", { message: DEMO_MESSAGES[0].text.en })).json();
+    expect(r.status).toBe("issued");
+    expect(r.invoice.totals.totalDisplay).toBe("RD$4,682.50");
+    expect(r.replyEn).toMatch(/^Done, Doña Carmen/);
+    expect(r.replyEn).toMatch(/TEST document: nothing was sent to DGII/);
+    expect(r.replyEn).not.toMatch(/approved/i);
+    expect(r.crew.every((c: { findings: { messageEn?: string }[] }) => c.findings.every((f) => typeof f.messageEn === "string"))).toBe(true);
+    expect(r.invoice.ticketText).toMatch(/FACTURA DE CR[ÉE]DITO FISCAL/);
+  });
+  it("English consumer demo matches the Spanish one to the cent", async () => {
+    const en = await (await post(make(), "/api/issue", { message: DEMO_MESSAGES[1].text.en })).json();
+    const es = await (await post(make(), "/api/issue", { message: DEMO_MESSAGES[1].text.es })).json();
+    expect(en.invoice.totals.totalCents).toBe(es.invoice.totals.totalCents);
+    expect(en.invoice.totals.totalDisplay).toBe("RD$656.96");
+  });
+  it("asks for the missing price in English, never invents it", async () => {
+    const r = await (await post(make(), "/api/issue", { message: DEMO_MESSAGES[2].text.en })).json();
+    expect(r.status).toBe("needs_info");
+    expect(r.questionsEn[0]).toMatch(/What price did you sell/);
+  });
+  it("errors carry both languages", async () => {
+    const r = await (await post(make(), "/api/issue", { message: "" })).json();
+    expect(r).toMatchObject({ error: expect.any(String), errorEn: "Type or record the sale first." });
   });
 });

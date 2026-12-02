@@ -134,7 +134,7 @@ describe("PROPERTY 3a: sign then verify always succeeds", () => {
       ),
       { numRuns: Math.ceil(runs(1000) / 10) },
     );
-  });
+  }, 180_000); // full 1000 runs take ~40 s alone; under a busy machine they passed 60 s once (2026-12-01)
 });
 
 // ---------------------------------------------------------------------------

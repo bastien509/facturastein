@@ -28,6 +28,10 @@ export interface AppDeps {
   proxySecret?: string;
 }
 
+/** Every API error carries Spanish (`error`) and English (`errorEn`); the page shows the visitor's language. */
+const err = (error: string, errorEn: string) => ({ error, errorEn });
+const TOO_MANY = err("Demasiadas solicitudes. Espera unos minutos.", "Too many requests. Wait a few minutes.");
+
 const sameSecret = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 /** TEST certificate kept in .secrets/ (gitignored); generated on first start. */
@@ -45,8 +49,8 @@ export function loadOrCreateSigning(dir: string): SigningMaterial {
 const ISSUER = { rnc: SYNTHETIC_ISSUER_RNC, razonSocial: "Colmado Doña Carmen (ejemplo)", direccion: "Calle del Sol 10, Santiago de los Caballeros" };
 
 function toClient(r: PipelineResult, extractorName: string) {
-  const base = { status: r.status, crew: r.crew, reply: r.reply, extractor: extractorName };
-  if (r.status === "needs_info") return { ...base, questions: r.questions };
+  const base = { status: r.status, crew: r.crew, reply: r.reply, replyEn: r.replyEn, extractor: extractorName };
+  if (r.status === "needs_info") return { ...base, questions: r.questions, questionsEn: r.questionsEn };
   if (r.status !== "issued") return base;
   const i = r.issued;
   return {
@@ -101,7 +105,7 @@ export function createApp(deps: AppDeps) {
   if (deps.proxySecret) {
     const secret = deps.proxySecret;
     app.use("/api/*", async (c, next) => {
-      if (!sameSecret(c.req.header("x-facturastein-proxy") ?? "", secret)) return c.json({ error: "Acceso no permitido." }, 403);
+      if (!sameSecret(c.req.header("x-facturastein-proxy") ?? "", secret)) return c.json(err("Acceso no permitido.", "Access denied."), 403);
       await next();
     });
   }
@@ -126,18 +130,18 @@ export function createApp(deps: AppDeps) {
   );
 
   app.post("/api/issue", async (c) => {
-    if (limited(ipOf((n) => c.req.header(n)))) return c.json({ error: "Demasiadas solicitudes. Espera unos minutos." }, 429);
+    if (limited(ipOf((n) => c.req.header(n)))) return c.json(TOO_MANY, 429);
     const body = (await c.req.json().catch(() => null)) as { message?: unknown } | null;
     const message = typeof body?.message === "string" ? body.message.trim() : "";
-    if (message === "") return c.json({ error: "Escribe o graba la venta primero." }, 400);
-    if (message.length > MAX_MESSAGE_CHARS) return c.json({ error: `El mensaje es muy largo (máximo ${MAX_MESSAGE_CHARS} caracteres).` }, 413);
+    if (message === "") return c.json(err("Escribe o graba la venta primero.", "Type or record the sale first."), 400);
+    if (message.length > MAX_MESSAGE_CHARS) return c.json(err(`El mensaje es muy largo (máximo ${MAX_MESSAGE_CHARS} caracteres).`, `The message is too long (max ${MAX_MESSAGE_CHARS} characters).`), 413);
 
     let extractorName = deps.extractor.name;
     const extract = async (m: string) => {
       const out = await deps.extractor.extract(m);
       // WEB-12: AI unreachable -> the three canned demo messages still work with the mock, labelled.
       if (deps.extractor.name !== "mock" && typeof out === "object" && out !== null && "error" in out && isDemoMessage(m)) {
-        extractorName = "mock (demo sin conexión a la IA)";
+        extractorName = "mock (offline demo: AI unreachable)";
         return mockExtract(m);
       }
       return out;
@@ -163,7 +167,7 @@ export function createApp(deps: AppDeps) {
   app.post("/api/verify", async (c) => {
     const body = (await c.req.json().catch(() => null)) as { xml?: unknown; tamper?: unknown } | null;
     const original = typeof body?.xml === "string" ? body.xml : "";
-    if (original === "" || original.length > MAX_XML_CHARS) return c.json({ error: "XML vacío o demasiado grande." }, 400);
+    if (original === "" || original.length > MAX_XML_CHARS) return c.json(err("XML vacío o demasiado grande.", "XML is empty or too large."), 400);
     const xml = body?.tamper === true ? tamperMontoTotal(original) : original;
     const v = await verifyEcf(xml, { xsd: deps.xsd, pinnedCertificatePem: deps.signing.certificatePem });
     let contadorReport = null;
@@ -177,12 +181,12 @@ export function createApp(deps: AppDeps) {
   });
 
   app.post("/api/transcribe", async (c) => {
-    if (!deps.transcriber) return c.json({ error: "La nota de voz no está disponible en este servidor. Escribe la venta." }, 503);
-    if (limited(ipOf((n) => c.req.header(n)))) return c.json({ error: "Demasiadas solicitudes. Espera unos minutos." }, 429);
+    if (!deps.transcriber) return c.json(err("La nota de voz no está disponible en este servidor. Escribe la venta.", "Voice notes are not enabled on this server. Type the sale instead."), 503);
+    if (limited(ipOf((n) => c.req.header(n)))) return c.json(TOO_MANY, 429);
     const type = c.req.header("content-type") ?? "";
-    if (!/^audio\//.test(type)) return c.json({ error: "Formato de audio no soportado." }, 415);
+    if (!/^audio\//.test(type)) return c.json(err("Formato de audio no soportado.", "Unsupported audio format."), 415);
     const buf = new Uint8Array(await c.req.arrayBuffer());
-    if (buf.byteLength > MAX_AUDIO_BYTES) return c.json({ error: "La nota de voz es muy larga (máximo 1 MB)." }, 413);
+    if (buf.byteLength > MAX_AUDIO_BYTES) return c.json(err("La nota de voz es muy larga (máximo 1 MB).", "The voice note is too long (max 1 MB)."), 413);
     const r = await deps.transcriber.transcribe(buf, type);
     return "error" in r ? c.json(r, 502) : c.json(r);
   });

@@ -35,7 +35,7 @@ export const MAX_EXTRACTION_INPUT_CHARS = 20_000;
 
 export type ExtractionResult =
   | { ok: true; draft: ExtractionDraft }
-  | { ok: false; reasons: string[]; questionEs: string };
+  | { ok: false; reasons: string[]; questionEs: string; questionEn: string };
 
 /** Accepts the model output as an object or as a JSON string. Never throws. */
 export function parseExtraction(raw: unknown): ExtractionResult {
@@ -59,6 +59,7 @@ function reject(reasons: string[]): ExtractionResult {
     ok: false,
     reasons,
     questionEs: "No pude entender bien la venta. ¿Me la repites con los artículos, cantidades y precios?",
+    questionEn: "I could not understand the sale. Can you send it again with the items, quantities and prices?",
   };
 }
 
@@ -78,6 +79,8 @@ export interface MissingField {
   field: string;
   /** Short Spanish question for the owner. */
   questionEs: string;
+  /** English twin for the web demo (falls back to questionEs). */
+  questionEn?: string;
 }
 
 export type DraftConversion = { ok: true; invoice: Invoice } | { ok: false; missing: MissingField[] };
@@ -88,27 +91,27 @@ export type DraftConversion = { ok: true; invoice: Invoice } | { ok: false; miss
  */
 export function draftToInvoice(draft: ExtractionDraft, settings: ShopSettings): DraftConversion {
   const missing: MissingField[] = [];
-  const ask = (field: string, questionEs: string) => missing.push({ field, questionEs });
+  const ask = (field: string, questionEs: string, questionEn?: string) => missing.push({ field, questionEs, questionEn });
 
   const lines = draft.items.map((it, i) => {
-    if (it.unitPrice === undefined) ask(`items.${i}.unitPrice`, `¿A cómo vendiste ${it.name}?`);
+    if (it.unitPrice === undefined) ask(`items.${i}.unitPrice`, `¿A cómo vendiste ${it.name}?`, `What price did you sell "${it.name}" at?`);
     const rate = it.rate ?? settings.defaultRate;
-    if (rate === undefined) ask(`items.${i}.rate`, `¿${it.name} lleva ITBIS (18%, 16%) o es exento?`);
+    if (rate === undefined) ask(`items.${i}.rate`, `¿${it.name} lleva ITBIS (18%, 16%) o es exento?`, `Does "${it.name}" carry ITBIS (18%, 16%) or is it exempt?`);
     return { name: it.name, quantity: it.quantity, unitPrice: it.unitPrice, rate, kind: it.kind ?? "BIEN" };
   });
 
   const taxedAny = lines.some((l) => l.rate !== "EXENTO");
   const includes = draft.pricesIncludeItbis ?? settings.defaultPricesIncludeItbis ?? (taxedAny ? undefined : false);
-  if (includes === undefined) ask("pricesIncludeItbis", "¿Los precios que me diste ya incluyen el ITBIS?");
+  if (includes === undefined) ask("pricesIncludeItbis", "¿Los precios que me diste ya incluyen el ITBIS?", "Do the prices you gave already include ITBIS (VAT)?");
 
   const payment = draft.payment ?? settings.defaultPayment;
-  if (payment === undefined) ask("payment", "¿Cómo pagó: efectivo, transferencia, tarjeta o a crédito?");
-  if (payment === "CREDITO" && draft.dueDate === undefined) ask("dueDate", "¿Hasta qué fecha tiene para pagar?");
+  if (payment === undefined) ask("payment", "¿Cómo pagó: efectivo, transferencia, tarjeta o a crédito?", "How did they pay: cash, transfer, card or on credit?");
+  if (payment === "CREDITO" && draft.dueDate === undefined) ask("dueDate", "¿Hasta qué fecha tiene para pagar?", "By what date do they have to pay?");
 
   let buyerRnc: string | undefined;
   if (draft.buyerRnc !== undefined) {
     const c = checkId(draft.buyerRnc);
-    if (!c.checkDigitValid) ask("buyerRnc", `El RNC o cédula del cliente no es válido (${draft.buyerRnc}). ¿Me lo repites?`);
+    if (!c.checkDigitValid) ask("buyerRnc", `El RNC o cédula del cliente no es válido (${draft.buyerRnc}). ¿Me lo repites?`, `The buyer's tax ID is not valid (${draft.buyerRnc}). Can you send it again?`);
     else buyerRnc = c.normalized;
   }
   if (missing.length > 0) return { ok: false, missing };

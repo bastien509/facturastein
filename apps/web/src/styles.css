@@ -174,3 +174,17 @@ th { color: var(--muted); font-weight: 600; }
   .paper.p80 { width: 72mm; }
   .paper.p58 { width: 48mm; }
 }
+
+/* Language switch (EN default, ES) */
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang button { background: transparent; border: 0; padding: 4px 11px; font-size: 0.8rem; font-weight: 700; cursor: pointer; color: var(--muted); }
+.lang button[aria-pressed="true"] { background: var(--amber); color: #111; }
+
+/* "What is this?" panel for first-time visitors and judges */
+.intro { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: var(--radius); padding: 10px 16px; }
+.intro summary { cursor: pointer; font-weight: 700; color: var(--amber); }
+.intro p { margin: 8px 0; color: var(--text); }
+.intro ol { margin: 6px 0; padding-left: 20px; color: var(--muted); }
+.intro li { margin: 3px 0; }
+.intro .intro-note { color: var(--muted); font-size: 0.85rem; }
+@media print { .intro { display: none !important; } }
