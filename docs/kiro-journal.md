@@ -210,3 +210,37 @@ Observations about hooks, stated plainly:
 - **T5.5 `docs/DEVPOST.md`:** every field, first person; "About the project" 515 words (limit 600) and covers each Kiro question.
 - **T5.6 `docs/demo-script.md`:** 2:45 plan, problem + persona + product before 1:00, honesty checks. The video itself: not made yet.
 - Added `out/` (CLI output) to `.gitignore`.
+
+## 2026-12-02: Kiro evidence pass
+
+**Kiro's shell is still broken.** At the start of this pass, `execute_bash` returned exit 256 with no output for `echo alive; git log ...`, and again for `wc -l`. So anything that needs a shell (the CLI, `kirocrew`, `git`, `npm run check`, the GitHub API) could not be run from Kiro in this pass.
+
+**1. MCP from Kiro: OBSERVED.** The `facturastein-rnc` server was connected: its three tools (`validate_id`, `rnc_lookup`, `search_by_name`) appeared in Kiro's tool catalogue as `tool::facturastein-rnc::*`, loaded from `.kiro/settings/mcp.json`. I did not look at the MCP panel itself (I have no view of the IDE UI); the tool list is the evidence. Kiro called two tools. Raw results:
+
+`validate_id` with `{"id": "9-99-00002-2"}`:
+
+```json
+{ "kind": "rnc", "normalized": "999000022", "checkDigitValid": true }
+```
+
+`rnc_lookup` with `{"id": "999000022"}`:
+
+```json
+{ "id": "999000022", "kind": "rnc", "checkDigitValid": true, "source": "dgii-2026-11-21", "found": false }
+```
+
+**The lookup result differs from the brief.** The brief expected `found: true`, `FERRETERIA JUAN SRL`, `ACTIVO` from the synthetic fixture. The server loaded the **real DGII registry** instead (`source: "dgii-2026-11-21"`), because `data/rnc/` exists on this machine. The fixture is the fallback for when the real file is missing (MCP-7). The synthetic RNC 999000022 is not in the real registry, so `found: false`. That result confirms the synthetic ID belongs to no real taxpayer. The fixture result (`FERRETERIA JUAN SRL`): **not observed from Kiro**. I did not change the server or the config to force it.
+
+**2. Hook on a human save: not observed yet.** Asked the owner to edit and save `packages/core/src/money.ts` twice. At this point, `logs/hooks.log` has no records after the Step 2 runs.
+
+**3. Kiro Crew run: not observed.** It needs PowerShell (the CLI `from-text`, then `kirocrew agent create` and `kirocrew spawn run`). Kiro's shell was dead, so none of the three commands ran.
+
+## 2026-12-02 (UTC-4 night of 12-01): demo video (Claude Code pass)
+
+**Tooling used:** Claude Code (not a Kiro surface). The video project lives outside the repo in `../fs-video/` (render scripts, voice, footage), like the first project's video.
+
+- Script from `docs/demo-script.md`, rewritten story first: Doña Carmen's Saturday-night sale (hook), Law 32-23 and her kit (problem), who it is for and what it does, then the live product before 0:50. 2:38 total.
+- Voice: ElevenLabs, voice Adam, model Eleven v4, 10 clips (143 s), generated in the owner's account.
+- Footage is the **real built app** (`apps/web/dist`) in two same-origin iframes (desktop in English, phone in Spanish), rendered frame by frame at 1080p30 with headless Chrome. Two honest tricks, both labelled in the render code: (1) a stepped clock inside the iframe replaces `setTimeout`, so the pipeline strip lights up exactly on cue at any render speed; (2) the API is answered from `fixtures/live.json`: **real responses recorded from https://facturastein.com with real Claude** (claude-opus-5-5) on 2026-12-01, returned after their real recorded latency (3.8 s, 3.0 s, 1.9 s, 2.7 s). The on-screen pill says "Real answer from facturastein.com … recorded 1 Dec 2026".
+- Kiro scene shows real excerpts: steering honesty rule and money rule, ticked tasks from `tasks.md`, the hook log rows from this journal (`=/Signature>` red, then 84 tests green), and **real MCP stdio output** captured for the video: the real registry `dgii-2026-11-21` loaded 799,857 records in 1,667 ms; `validate_id 9-99-00002-3` → check digit invalid; `rnc_lookup 999000022` on the synthetic slice → FERRETERIA JUAN SRL, ACTIVO.
+- On-screen honesty: TEST pill throughout, "Synthetic demo data" pill, "Doña Carmen is a persona", the Q1 2027 DGII note under the deadline, and the closing line "TEST documents, signed with a test certificate. Nothing is sent to the DGII."
