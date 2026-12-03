@@ -266,3 +266,11 @@ Observations about hooks, stated plainly:
 - **Custom agent + fixes on camera:** see "Kiro security pass" above (Kiro's own entry). Kiro's work was reviewed, all 140 tests re-run outside Kiro (green, typecheck clean, `npm run check` OK), committed as `75e433f`, deployed to facturastein.com and pushed. Live check after deploy: a spoofed `X-Forwarded-For` does not bypass the limit, a 40 KB body gets 413, and real Claude still issues invoices.
 - **Recording problem found and fixed:** the Claude desktop app's floating "Claude is using your computer" panel sat over the top right of the screen and covered Kiro's chat in the first four recordings. Kiro was resized to the left 1366 px and the chat parts were re-recorded by scrolling the two real Kiro sessions; the terminal parts of the fix recording were usable as recorded. The video labels each clip with its speed and says when a chat transcript is scrolled after the run.
 - **Kiro agent picker:** Kiro IDE 1.5.44 lists built-in and global agents only; the six workspace agents in `.kiro/agents` are not selectable there, so Kiro followed the agent file instead. Not changed (copying them to the global folder would change the owner's Kiro settings).
+
+## 2026-12-03: README links, video and the founder's story (Claude Code pass)
+
+**Tooling used:** Claude Code (not a Kiro surface).
+
+- README: a links table at the top (live demo, YouTube demo video, source, `.kiro/`, `docs/KIRO.md`, this journal, the RNC MCP server) and the video thumbnail.
+- README: new "About the project" section, the founder's own Devpost text (inspiration, what it does, how it was built, challenges, what was learned, what's next), with light spelling fixes.
+- LICENSE holder changed from Petiht to Petit Sebastien at the owner's request. No code changed.

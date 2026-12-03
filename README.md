@@ -2,11 +2,75 @@
 
 **A WhatsApp-style sale message goes in. A signed Dominican e-invoice (e-CF) and a thermal receipt come out.**
 
-**Live demo, no login:** https://facturastein.com · Kiroween 2026 · Category: **Frankenstein** · Built with **Kiro**
+| | |
+|---|---|
+| 🌐 **Live demo** (no login) | https://facturastein.com |
+| ▶️ **Demo video** | https://www.youtube.com/watch?v=zFIzwWhJm5g |
+| 💻 **Source code** | https://github.com/bastien509/facturastein |
+| 🧭 **Kiro spec, steering, hooks, agents** | [`.kiro/`](.kiro) |
+| 🤖 **How Kiro was used** (what worked, what did not) | [`docs/KIRO.md`](docs/KIRO.md) |
+| 📓 **Kiro journal** (day by day) | [`docs/kiro-journal.md`](docs/kiro-journal.md) |
+| 🔌 **RNC MCP server** | [`packages/mcp-rnc`](packages/mcp-rnc) |
+
+Kiroween 2026 · Category: **Frankenstein** · Built with **Kiro**
+
+[![Watch the Facturastein demo video on YouTube](https://img.youtube.com/vi/zFIzwWhJm5g/hqdefault.jpg)](https://www.youtube.com/watch?v=zFIzwWhJm5g)
 
 > **Honesty statement.** Every document Facturastein makes is a **TEST** document, signed with a **test certificate**. Nothing is sent to the DGII (the Dominican tax authority). The documents are not approved by the DGII and have no tax validity. Every screen and every receipt says `PRUEBA - NO ENVIADO A DGII`.
 
 ![Facturastein: a sale message on the left, the crew review, and the signed receipt on the right](docs/img/desktop-issued.png)
+
+## About the project
+
+### Inspiration
+
+I live in the Dominican Republic, and here there is a *colmado* on almost every corner. These small shops run on WhatsApp, a notebook and a cheap thermal printer. When I read about Law 32-23 of the Dominican Republic, I got worried for them. The law makes every business issue electronic invoices (e-CF), and the deadline for small and micro businesses was 15 November 2026. Accounting software is expensive and complicated, and a shop owner like Doña Carmen in Santiago has no time to learn it.
+
+So I asked myself: what if she could make an invoice the same way she already talks?
+
+### What it does
+
+She types or records the sale, like *"I sold two cases of Presidente to Ferretería Juan (RNC 9-99-00002-2) for 1,200; they paid in cash."* A few seconds later she gets an e-CF in the DGII's own XML format, signed and checked by a crew of auditors, and a receipt with a QR code ready for her printer. If a price is missing, it asks her instead of guessing. In this demo, everything is a TEST document, and nothing is sent to the DGII for now.
+
+### How I built it
+
+As a vibe coder who doesn't know how to code, I used my own app, Petiht, to improve my prompts. Then Kiro started the project the right way: research first, then steering, then a spec with 68 EARS requirements and 49 tasks. Kiro built:
+
+- the engine: invoice math in integer cents, the e-CF XML, the XMLDSig signature, the verifier;
+- an MCP server over the DGII's public taxpayer registry (799,857 records);
+- agent hooks that run the tests on every save;
+- six custom agents.
+
+The AI does one small job: it reads the message into strict JSON. **It never does tax math.** Two separate pieces of code do the math, and they must agree to the cent.
+
+When Kiro got stuck (see below), I used Claude Code to run the tests and deploy it to facturastein.com, following Kiro's spec.
+
+### Challenges I ran into
+
+- **Kiro's shell died in the middle of the build.** Its Git Bash crashed, and after that every command returned `exit 256` with no output, even in fresh sessions. Much later I found the cause: 73 stuck Git Bash processes on my PC, some from days before. Ending them fixed it, and I switched Kiro's terminal to PowerShell.
+- **Hooks were the only way Kiro could still test.** While the shell was dead, the save hooks still ran, and one of them caught a real bug: a broken closing tag, `=/Signature>`, still verified as valid.
+- **Kiro wrote code it could not run.** I ran the tests outside Kiro and found two real bugs, and Kiro then fixed them.
+- **Hooks fired on every save**, so a refactor across many files showed red runs that only meant "not finished yet".
+- **Kiro couldn't push to GitHub**, so the repo was pushed outside Kiro. Kiro Crew only worked from PowerShell with its full path.
+- **Credits:** the free plan was tight, so I used other AI tools for research and small pieces, and saved Kiro for the core.
+
+### What I learned
+
+I learned that testing every case matters more than testing a few examples. The tests flipped every single byte of a signed invoice, and each change had to fail. That found a scary bug: a damaged certificate still verified, because the DGII structure doesn't sign that part. Now the verifier checks the certificate too.
+
+I learned that a check digit isn't enough. The RNC's mod 11 digit lets some typos through:
+
+$$\frac{52{,}133}{1{,}620{,}000} \approx 3.2\%\ \text{of single-digit typos}$$
+
+That's why the Auditor also looks the RNC up in the real registry.
+
+I also learned that dates are tricky: at night the invoice was dated tomorrow, because the code used UTC. And I learned to be honest in the product itself. Every receipt says `PRUEBA - NO ENVIADO A DGII`.
+
+### What's next
+
+- WhatsApp Business intake;
+- a real certificate for each shop and DGII certification;
+- a pilot with a real colmado and printer in Santiago.
 
 ## The problem
 
@@ -151,4 +215,4 @@ The project started from Kiro steering and a Kiro spec (68 EARS requirements, 49
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Business model: a monthly plan per shop, sold by Petiht.
+MIT, copyright (c) 2026 Petit Sebastien. See [LICENSE](LICENSE). Business model: a monthly plan per shop, sold by Petiht.
